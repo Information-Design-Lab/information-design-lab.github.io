@@ -11,21 +11,17 @@
 	const parti = $derived(progetto.parti);
 	const inParti = $derived(parti.length > 1);
 
-	// A project's video comes before everything else. Without one, the first picture is a
-	// wide one, if there is. In a project made of two parts the part it belongs to comes
-	// first, so that the pictures of each part stay together.
+	// A project's video comes before everything else. In a project made of two parts the
+	// part with the video, or with the cover, comes first, so that the pictures of each
+	// part stay together, in the order they have in Sanity.
 	const conApertura = $derived(
-		parti.find((p) => p.video) ?? parti.findLast((p) => p.principale) ?? parti[0]
+		parti.findLast((p) => p.video) ?? parti.findLast((p) => p.immagini.length) ?? parti[0]
 	);
 	const ordinate = $derived([conApertura, ...parti.filter((p) => p !== conApertura)]);
 
-	const immaginiDi = (parte) => [
-		...(parte.principale ? [parte.principale] : []),
-		...parte.immagini
-	];
 	function diapositive(parte) {
 		const { nome, modulo, video } = parte;
-		const immagini = immaginiDi(parte);
+		const immagini = [...parte.immagini];
 		// The first picture covers the video until it is played, so it isn't shown again
 		// next to it.
 		const copertura = video ? (immagini.shift() ?? null) : null;
@@ -77,10 +73,10 @@
 
 <main>
 	{#key progetto.percorso}
-		{#if ordinate.some((p) => immaginiDi(p).length || p.video)}
+		{#if ordinate.some((p) => p.immagini.length || p.video)}
 			<Carosello
 				diapositive={ordinate.flatMap(diapositive)}
-				immagini={ordinate.flatMap(immaginiDi)}
+				immagini={ordinate.flatMap((p) => p.immagini)}
 				titolo={progetto.titolo}
 			/>
 		{/if}

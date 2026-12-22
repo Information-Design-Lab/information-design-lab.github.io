@@ -6,9 +6,6 @@ import { slugify } from '$lib/testo';
 import { daStringa, pieni, testoDi } from './testo';
 
 const LARGHEZZE = [400, 800, 1200, 1600, 2400];
-// Projects whose usual cover is a logo, an empty screen or a work in progress:
-// position, from 0, of the image to use instead.
-const COPERTINE = { microbioma: 1, landsview: 3, ilcosmo: 2, 'tra-cielo-e-cemento': 3 };
 
 // What a course shows, one page for each:
 // - "progetti": its projects. This is what every course does unless told otherwise
@@ -50,27 +47,18 @@ function preparaImmagine(immagine, alt) {
 	};
 }
 
-const orizzontale = (i) => i.w / i.h >= 1.3 && i.w >= 1000;
-
 /** One module's worth of material: images, video and link of a Sanity project. */
-function preparaParte(doc, titolo, slug) {
+function preparaParte(doc, titolo) {
 	const immagini = (doc.immagini ?? [])
 		.map((img, i) => preparaImmagine(img, `${titolo}, immagine ${i + 1}`))
 		.filter(Boolean);
-	const scelta = immagini[COPERTINE[slug]];
-	if (scelta) immagini.sort((a, b) => (b === scelta) - (a === scelta));
-	// For installations the wide picture is the last one, for the others the first.
-	const larghe = immagini.filter(orizzontale);
-	const abituale = doc.modulo === 'experience' ? larghe.at(-1) : larghe[0];
-	const principale = (scelta ? larghe.find((i) => i === scelta) : abituale) ?? null;
 	return {
 		// The name of this part, in a page that joins more projects.
 		nome: nomeDi(doc),
 		modulo: doc.modulo ?? null,
 		tipologia: doc.tipologia?.trim() ?? null,
 		descrizione: daStringa(doc.descrizione),
-		principale,
-		immagini: immagini.filter((i) => i !== principale),
+		immagini,
 		video: getVideoUrl(doc.video),
 		link: doc.link || null
 	};
@@ -78,10 +66,12 @@ function preparaParte(doc, titolo, slug) {
 
 function creaProgetto({ titolo, slug, docs, corso, gruppo }) {
 	const parti = docs
-		.map((d) => preparaParte(d, titolo, slug))
+		.map((d) => preparaParte(d, titolo))
 		.sort((a, b) => (a.modulo ?? '').localeCompare(b.modulo ?? ''));
 	const studenti = new Map(personeDi(docs));
-	const copertina = parti.findLast((p) => p.principale)?.principale ?? parti[0].immagini[0] ?? null;
+	// The cover is always the first image in Sanity: to change it, reorder the images there.
+	// In a project made of two parts it comes from the installation, the last one.
+	const copertina = parti.findLast((p) => p.immagini.length)?.immagini[0] ?? null;
 	return {
 		titolo,
 		slug,
