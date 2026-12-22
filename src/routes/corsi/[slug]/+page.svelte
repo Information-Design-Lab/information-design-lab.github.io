@@ -3,6 +3,7 @@
 	import { PortableText } from '@portabletext/svelte';
 	import { stileCorso } from '$lib/colore';
 	import { CHIAVI_MODULI, NOMI_MODULI } from '$lib/moduli';
+	import Filtro from '$lib/components/Filtro.svelte';
 	import Prosa from '$lib/components/Prosa.svelte';
 	import SchedaProgetto from '$lib/components/SchedaProgetto.svelte';
 
@@ -22,8 +23,9 @@
 	);
 	const visibili = $derived(nellArchivio.filter((p) => !modulo || p.moduli.includes(modulo)));
 	const moduli = $derived(
-		Object.keys(NOMI_MODULI).map((id) => ({
+		Object.entries(NOMI_MODULI).map(([id, testo]) => ({
 			id,
+			testo,
 			quanti: nellArchivio.filter((p) => p.moduli.includes(id)).length
 		}))
 	);
@@ -74,36 +76,21 @@
 			<div class="barra" bind:this={filtri}>
 				<h2 class="sezione">Progetti</h2>
 				{#if perModulo}
-					<div class="filtri" role="group" aria-label="Filtra i progetti">
-						<div class="gruppo">
-							<button type="button" aria-pressed={!modulo} onclick={() => filtra({ modulo: null })}>
-								Tutti {nellArchivio.length}
-							</button>
-							{#each moduli as { id, quanti } (id)}
-								<button
-									type="button"
-									aria-pressed={modulo === id}
-									onclick={() => filtra({ modulo: id })}
-								>
-									{NOMI_MODULI[id]}
-									{quanti}
-								</button>
-							{/each}
-						</div>
+					<div class="filtri">
+						<Filtro
+							tutti={nellArchivio.length}
+							opzioni={moduli}
+							scelta={modulo}
+							scegli={(id) => filtra({ modulo: id })}
+						/>
 						{#if archivi.length}
-							<div class="gruppo">
-								<span class="nome">Archivio</span>
-								{#each archivi as a (a.slug)}
-									<button
-										type="button"
-										class="neutro"
-										aria-pressed={archivio === a.slug}
-										onclick={() => filtra({ archivio: archivio === a.slug ? null : a.slug })}
-									>
-										{a.nome}
-									</button>
-								{/each}
-							</div>
+							<Filtro
+								nome="archivio"
+								opzioni={archivi.map((a) => ({ id: a.slug, testo: a.nome }))}
+								scelta={archivio}
+								scegli={(slug) => filtra({ archivio: slug })}
+								neutro
+							/>
 						{/if}
 					</div>
 				{/if}
@@ -185,37 +172,6 @@
 		flex-wrap: wrap;
 		gap: 12px 40px;
 	}
-	.gruppo {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 12px;
-	}
-	.nome {
-		font-size: 14px;
-		color: #ababab;
-	}
-	.filtri button {
-		min-height: 44px;
-		padding: 0 20px;
-		border: 1px solid var(--corso);
-		border-radius: 99px;
-		background: none;
-		color: #fff;
-		font-size: 16px;
-		font-weight: 500;
-	}
-	.filtri .neutro {
-		border-color: #6b6b6b;
-	}
-	.filtri button:hover {
-		border-color: #fff;
-	}
-	.filtri button[aria-pressed='true'] {
-		border-color: var(--corso);
-		background: var(--corso);
-		color: var(--corso-testo);
-	}
 	.progetti {
 		display: flex;
 		flex-direction: column;
@@ -267,16 +223,6 @@
 		}
 		.studenti li {
 			font-size: 15px;
-		}
-		.filtri .gruppo {
-			gap: 8px;
-		}
-		.filtri button {
-			padding: 0 14px;
-			font-size: 15px;
-		}
-		.nome {
-			width: 100%;
 		}
 		.sezione {
 			font-size: 40px;

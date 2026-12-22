@@ -37,12 +37,15 @@
 			<a class="nome" href="{base}/">Information design lab</a>
 		</div>
 		<div class="destra">
-			<a
-				class="voce"
-				href="{base}/laboratorio"
-				aria-current={$page.url.pathname === `${base}/laboratorio` ? 'page' : null}
-				>Il laboratorio</a
-			>
+			<nav>
+				{#each [['Progetti', '/progetti'], ['Il laboratorio', '/laboratorio']] as [nome, via]}
+					<a
+						class="voce"
+						href="{base}{via}"
+						aria-current={$page.url.pathname === base + via ? 'page' : null}>{nome}</a
+					>
+				{/each}
+			</nav>
 			<img class="logo d-none d-md-block" src="{base}/logo_srm.png" alt="Information design lab" />
 		</div>
 	</div>
@@ -66,6 +69,10 @@
 		gap: 16px;
 		height: 100%;
 		white-space: nowrap;
+	}
+	nav {
+		display: flex;
+		gap: 28px;
 	}
 	.destra {
 		display: flex;
@@ -94,12 +101,24 @@
 		height: 24px;
 		width: auto;
 	}
+	/* On phones the pages go on a second line, under the name. */
 	@media (max-width: 640px) {
+		.header {
+			height: auto;
+			padding-top: 4px;
+			padding-bottom: 4px;
+		}
+		.riga {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 0;
+		}
 		.nome {
-			font-size: clamp(14px, 4.4vw, 16px);
+			min-height: 40px;
+			font-size: 18px;
 		}
 		.voce {
-			font-size: 15px;
+			min-height: 40px;
 		}
 	}
 </style>

@@ -1,5 +1,6 @@
 <script>
 	import { base } from '$app/paths';
+	import { stileCorso } from '$lib/colore';
 	import { NOMI_MODULI } from '$lib/moduli';
 	import Etichetta from './Etichetta.svelte';
 	import Immagine from './Immagine.svelte';
@@ -7,7 +8,11 @@
 	const { progetto, livello = 'h3' } = $props();
 </script>
 
-<a class="scheda" href="{base}{progetto.percorso}">
+<a
+	class="scheda"
+	href="{base}{progetto.percorso}"
+	style={progetto.corso ? stileCorso(progetto.corso.colore) : null}
+>
 	<div class="foto">
 		<Immagine
 			immagine={progetto.copertina}
@@ -28,8 +33,11 @@
 				<Etichetta testo={NOMI_MODULI[modulo]} />
 			{/each}
 		</div>
-		{#if progetto.archivio}
-			<div class="archivio"><Etichetta testo={progetto.archivio.nome} neutra /></div>
+		<!-- Outside its course's page the card says which course it is from. -->
+		{#if progetto.corso ?? progetto.archivio}
+			<div class="contesto">
+				<Etichetta testo={progetto.corso?.titolo ?? progetto.archivio.nome} neutra />
+			</div>
 		{/if}
 	</div>
 </a>
@@ -93,7 +101,7 @@
 		gap: 8px;
 		margin-top: 10px;
 	}
-	.archivio {
+	.contesto {
 		margin-top: 8px;
 	}
 	@media (max-width: 640px) {
@@ -109,7 +117,7 @@
 		.etichette {
 			margin-top: 8px;
 		}
-		.scheda .archivio {
+		.scheda .contesto {
 			margin-top: 6px;
 		}
 		.scheda .titolo {
