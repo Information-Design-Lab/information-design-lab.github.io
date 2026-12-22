@@ -30,7 +30,7 @@
 <div class="sito">
 	<Header corsi={data.menu} laboratorio={data.laboratorio} />
 	{@render children()}
-	<Footer info={data.laboratorio.info} crediti={data.crediti} />
+	<Footer {...data.footer} />
 </div>
 
 <style>

@@ -3,7 +3,7 @@ import { caricaHome } from '$lib/server/home';
 
 // What the menus and the footer show on every page.
 export async function load() {
-	const [corsi, { crediti, ...laboratorio }] = await Promise.all([caricaCorsi(), caricaHome()]);
+	const [corsi, { footer, ...laboratorio }] = await Promise.all([caricaCorsi(), caricaHome()]);
 	return {
 		menu: corsi.map((c) => ({
 			titolo: c.titolo,
@@ -13,6 +13,6 @@ export async function load() {
 			immagine: c.progetti.find((p) => p.copertina)?.copertina.piccola
 		})),
 		laboratorio,
-		crediti
+		footer
 	};
 }
