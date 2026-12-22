@@ -5,11 +5,13 @@ import { caricaCorsi } from '$lib/server/contenuti';
 
 // Groups no longer have a page: the old addresses lead to where their content is now.
 export async function entries() {
-	return (await caricaCorsi()).flatMap((c) => c.note.map((n) => ({ slug: n.slug })));
+	const slug = (await caricaCorsi()).flatMap((c) => c.note.map((n) => n.slug));
+	return [...new Set(slug)].filter(Boolean).map((slug) => ({ slug }));
 }
 
 export async function load({ params }) {
-	for (const corso of await caricaCorsi()) {
+	// The oldest course first: a new group may have the same name as an old one.
+	for (const corso of (await caricaCorsi()).toReversed()) {
 		const nota = corso.note.find((n) => n.slug === params.slug);
 		if (!nota) continue;
 		const pagina = `${base}/corsi/${corso.slug}`;

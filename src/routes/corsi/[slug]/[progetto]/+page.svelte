@@ -63,12 +63,14 @@
 
 <main>
 	{#key progetto.percorso}
-		<Carosello
-			bind:this={carosello}
-			diapositive={ordinate.flatMap(diapositive)}
-			immagini={ordinate.flatMap(immaginiDi)}
-			titolo={progetto.titolo}
-		/>
+		{#if ordinate.some((p) => immaginiDi(p).length || p.video)}
+			<Carosello
+				bind:this={carosello}
+				diapositive={ordinate.flatMap(diapositive)}
+				immagini={ordinate.flatMap(immaginiDi)}
+				titolo={progetto.titolo}
+			/>
+		{/if}
 	{/key}
 
 	<div class="griglia testata">
@@ -104,9 +106,11 @@
 					</ul>
 				</Voce>
 			{/if}
-			<Voce titolo={progetto.moduli.length > 1 ? 'Moduli' : 'Modulo'}>
-				{progetto.moduli.map((m) => NOMI_MODULI[m]).join(', ')}
-			</Voce>
+			{#if progetto.moduli.length}
+				<Voce titolo={progetto.moduli.length > 1 ? 'Moduli' : 'Modulo'}>
+					{progetto.moduli.map((m) => NOMI_MODULI[m]).join(', ')}
+				</Voce>
+			{/if}
 			{#if progetto.tipologia}<Voce titolo="Tipologia">{progetto.tipologia}</Voce>{/if}
 			{#if data.nota}
 				{@const nota = data.nota}

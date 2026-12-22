@@ -9,12 +9,20 @@ const LARGHEZZE = [400, 800, 1200, 1600, 2400];
 // position, from 0, of the image to use instead.
 const COPERTINE = { microbioma: 1, landsview: 3, ilcosmo: 2, 'tra-cielo-e-cemento': 3 };
 
-// In some courses the group is the team's project, and its documents in Sanity
-// only have the name of the module as title.
-const TITOLI_GENERICI = ['data visualization', 'information design', 'information experience'];
+// One project in Sanity is one page, always. The only exception are these three groups
+// of 2023: each is a team whose work is split in two projects, one for each module, that
+// have no title of their own. They share one page, with the name and the text of the
+// group. Nothing should be added here: a new project only needs its own title.
+const GRUPPI_UNITI = ['bestiario-dell-adriatico', 'mezz-aria', 'sottosale'];
+const unito = (gruppo) => GRUPPI_UNITI.includes(gruppo.slug);
 
-const perNome = (a, b) => a.localeCompare(b, 'it', { sensitivity: 'base', numeric: true });
-const persona = (s) => `${s.nome} ${s.cognome}`.replace(/\s+/g, ' ').trim();
+const perNome = (a, b) =>
+	(a ?? '').localeCompare(b ?? '', 'it', { sensitivity: 'base', numeric: true });
+const persona = (s) => `${s.nome ?? ''} ${s.cognome ?? ''}`.replace(/\s+/g, ' ').trim();
+
+// A student deleted in Sanity can still be in a list, as an empty entry.
+const personeDi = (docs) =>
+	docs.flatMap((d) => (d.studenti ?? []).filter(Boolean)).map((s) => [s._id, s]);
 
 function preparaImmagine(immagine, alt) {
 	if (!immagine?.asset) return null;
@@ -53,7 +61,7 @@ function preparaParte(doc, titolo, slug) {
 	const abituale = doc.modulo === 'experience' ? larghe.at(-1) : larghe[0];
 	const principale = (scelta ? larghe.find((i) => i === scelta) : abituale) ?? null;
 	return {
-		modulo: doc.modulo,
+		modulo: doc.modulo ?? null,
 		tipologia: doc.tipologia?.trim() ?? null,
 		descrizione: daStringa(doc.descrizione),
 		principale,
@@ -66,8 +74,8 @@ function preparaParte(doc, titolo, slug) {
 function creaProgetto({ titolo, slug, docs, corso, gruppo, archivio, testo }) {
 	const parti = docs
 		.map((d) => preparaParte(d, titolo, slug))
-		.sort((a, b) => a.modulo.localeCompare(b.modulo));
-	const studenti = new Map(docs.flatMap((d) => d.studenti ?? []).map((s) => [s._id, s]));
+		.sort((a, b) => (a.modulo ?? '').localeCompare(b.modulo ?? ''));
+	const studenti = new Map(personeDi(docs));
 	const copertina = parti.findLast((p) => p.principale)?.principale ?? parti[0].immagini[0] ?? null;
 	return {
 		titolo,
@@ -75,7 +83,7 @@ function creaProgetto({ titolo, slug, docs, corso, gruppo, archivio, testo }) {
 		corso: corso.slug,
 		gruppo: gruppo._id,
 		anno: corso.anno,
-		moduli: parti.map((p) => p.modulo),
+		moduli: parti.map((p) => p.modulo).filter(Boolean),
 		archivio: archivio ? { nome: gruppo.nome, slug: gruppo.slug } : null,
 		tipologia: [...new Set(parti.map((p) => p.tipologia).filter(Boolean))].join(', '),
 		studenti: [...studenti.values()].sort((a, b) => perNome(a.cognome, b.cognome)),
@@ -87,38 +95,44 @@ function creaProgetto({ titolo, slug, docs, corso, gruppo, archivio, testo }) {
 
 /**
  * What a group stands for changes from course to course:
- * - "progetto": the group is a team, and its documents are the parts of one project
+ * - "progetto": the group is a team with one project (only in 2023, see GRUPPI_UNITI)
  * - "modulo": the group is one of the course's modules
  * - "archivio": the group is the archive its projects start from
  */
 function tipoGruppi(gruppi) {
-	const docs = gruppi.flatMap((g) => g.progetti);
-	if (docs.every((d) => TITOLI_GENERICI.includes(d.titolo?.trim().toLowerCase())))
-		return 'progetto';
+	if (gruppi.some(unito)) return 'progetto';
 	const moduli = gruppi.map((g) => new Set(g.progetti.map((p) => p.modulo)));
 	const unici = new Set(moduli.flatMap((m) => [...m]));
 	if (moduli.every((m) => m.size === 1) && unici.size === gruppi.length) return 'modulo';
 	return 'archivio';
 }
 
-/** Gives every project of a course its own address, even when two share the title. */
+/** Gives every project of a course its own address, even when some share the title. */
 function assegnaSlug(progetti) {
-	const conta = Map.groupBy(progetti, (p) => p.slug);
-	for (const [slug, uguali] of conta) {
-		if (uguali.length === 1) continue;
-		uguali.forEach((p) => (p.slug = `${slug}-${CHIAVI_MODULI[p.moduli[0]]}`));
-		if (new Set(uguali.map((p) => p.slug)).size < uguali.length)
-			throw new Error(`Più progetti con lo stesso indirizzo: ${slug}`);
+	const uguali = (slug) => progetti.filter((p) => p.slug === slug);
+	const ripetuti = progetti.filter((p) => uguali(p.slug).length > 1);
+	ripetuti.forEach((p) => (p.slug += `-${CHIAVI_MODULI[p.moduli[0]] ?? 'progetto'}`));
+	for (const p of ripetuti) {
+		const base = p.slug;
+		for (let n = 2; uguali(p.slug).length > 1; n++) p.slug = `${base}-${n}`;
 	}
 }
 
 function preparaCorso(doc) {
-	const gruppi = doc.gruppi.filter((g) => g.progetti.length > 0);
+	const gruppi = doc.gruppi
+		.map((g) => ({
+			...g,
+			nome: g.nome?.trim() ?? '',
+			slug: g.slug || slugify(g.nome ?? ''),
+			// A project without a title is still being written.
+			progetti: g.progetti.filter((p) => p.titolo?.trim())
+		}))
+		.filter((g) => g.progetti.length > 0);
 	const tipo = tipoGruppi(gruppi);
-	const corso = { titolo: doc.titolo, anno: doc.anno, slug: doc.slug };
+	const corso = { titolo: doc.titolo, anno: doc.anno, slug: doc.slug || slugify(doc.titolo) };
 
 	const progetti = gruppi.flatMap((gruppo) => {
-		if (tipo === 'progetto') {
+		if (unito(gruppo)) {
 			return creaProgetto({
 				titolo: gruppo.nome,
 				slug: gruppo.slug,
@@ -152,7 +166,7 @@ function preparaCorso(doc) {
 		testo: pieni(g.descrizione)
 	}));
 
-	const studenti = new Map(gruppi.flatMap((g) => g.studenti ?? []).map((s) => [s._id, s]));
+	const studenti = new Map(personeDi(gruppi));
 	return {
 		...corso,
 		tipo,
@@ -167,7 +181,9 @@ let cache;
 export function caricaCorsi() {
 	// While building, all pages share one request. In dev, every reload is fresh.
 	if (dev || !cache) {
-		cache = client.fetch(getContenuti()).then((corsi) => corsi.map(preparaCorso));
+		cache = client
+			.fetch(getContenuti())
+			.then((corsi) => corsi.filter((c) => c.titolo).map(preparaCorso));
 	}
 	return cache;
 }
