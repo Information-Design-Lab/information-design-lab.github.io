@@ -82,7 +82,6 @@
 				class="diapositiva"
 				class:schermata={modulo === 'data'}
 				style:--r={immagine ? immagine.w / immagine.h : 16 / 9}
-				style:--r-telefono={copertura ? copertura.w / copertura.h : null}
 			>
 				{#if immagine}
 					<button
@@ -241,14 +240,10 @@
 			--alta: clamp(180px, 88vw, calc(100svh - 240px));
 			--larga: 88vw;
 		}
-		/* As high as its highest picture: when all are wide, there is no empty space. */
-		.striscia {
-			align-items: center;
-			height: auto;
-		}
-		/* A video's cover is as high as the picture it shows. */
+		/* Everything has the same height here, screens too: a tap shows them whole. */
 		.schermata {
-			aspect-ratio: var(--r-telefono, var(--r));
+			height: var(--alta);
+			aspect-ratio: auto;
 		}
 	}
 	@media (max-width: 640px) {
