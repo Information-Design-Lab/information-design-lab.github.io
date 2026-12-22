@@ -5,12 +5,23 @@
 	let pronto = $state(false);
 
 	export function avvia() {
-		video.scrollIntoView({ block: 'center' });
 		avviato = true;
 		if (!copertura) video.currentTime = 0;
 		video.play();
-		video.focus();
+		video.focus({ preventScroll: true });
 	}
+
+	// In a strip of images, a video stops when it is scrolled away.
+	$effect(() => {
+		const vista = new IntersectionObserver(
+			([e]) => {
+				if (!e.isIntersecting && !document.fullscreenElement) video?.pause();
+			},
+			{ root: video.closest('.striscia'), threshold: 0.2 }
+		);
+		vista.observe(video);
+		return () => vista.disconnect();
+	});
 </script>
 
 <!-- The background shows while the video's own frame is loading. -->

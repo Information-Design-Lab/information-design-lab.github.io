@@ -2,22 +2,13 @@
 	/**
 	 * A rounded picture. Under the mouse it grows a little and shows a label in the
 	 * middle, which only repeats what is written elsewhere or what a click does.
-	 * With `intera` the picture keeps its own proportions, for screenshots.
 	 */
 	import Immagine from './Immagine.svelte';
 
-	const {
-		immagine,
-		alt = undefined,
-		etichetta,
-		sizes,
-		rapporto = '1',
-		intera = false,
-		eager = false
-	} = $props();
+	const { immagine, alt = undefined, etichetta, sizes, rapporto = '1', eager = false } = $props();
 </script>
 
-<span class="foto" class:intera style:aspect-ratio={intera ? null : rapporto}>
+<span class="foto" style:aspect-ratio={rapporto}>
 	<Immagine {immagine} {alt} {sizes} {eager} />
 	<span class="etichetta" aria-hidden="true">{etichetta}</span>
 </span>
@@ -30,18 +21,11 @@
 		border-radius: var(--raggio);
 		background: var(--barra);
 	}
-	/* Less round, not to cut the corners of a screen. */
-	.intera {
-		border-radius: calc(var(--raggio) / 2.5);
-	}
 	.foto :global(img) {
 		display: block;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-	}
-	.intera :global(img) {
-		height: auto;
 	}
 	.etichetta {
 		position: absolute;
