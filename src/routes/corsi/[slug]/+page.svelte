@@ -2,7 +2,7 @@
 	import { afterNavigate, replaceState } from '$app/navigation';
 	import { PortableText } from '@portabletext/svelte';
 	import { stileCorso } from '$lib/colore';
-	import { NOMI_MODULI } from '$lib/moduli';
+	import { CHIAVI_MODULI, NOMI_MODULI } from '$lib/moduli';
 	import Prosa from '$lib/components/Prosa.svelte';
 	import SchedaProgetto from '$lib/components/SchedaProgetto.svelte';
 
@@ -22,7 +22,7 @@
 	);
 	const visibili = $derived(nellArchivio.filter((p) => !modulo || p.moduli.includes(modulo)));
 	const moduli = $derived(
-		['data', 'experience'].map((id) => ({
+		Object.keys(NOMI_MODULI).map((id) => ({
 			id,
 			quanti: nellArchivio.filter((p) => p.moduli.includes(id)).length
 		}))
@@ -32,10 +32,11 @@
 		notaArchivio ?? corso.note.find((n) => n.modulo && n.modulo === modulo) ?? null
 	);
 
-	// The filter is kept in the address (#data, #discogs), so it can be linked to.
+	// The filter is kept in the address (#data-visualization, #discogs), so it can be linked to.
 	function leggiIndirizzo() {
 		const chiave = decodeURIComponent(location.hash.slice(1));
-		modulo = perModulo && chiave in NOMI_MODULI ? chiave : null;
+		modulo =
+			(perModulo && Object.keys(CHIAVI_MODULI).find((id) => CHIAVI_MODULI[id] === chiave)) || null;
 		archivio = archivi.some((a) => a.slug === chiave) ? chiave : null;
 		if (modulo || archivio) filtri?.scrollIntoView();
 	}
@@ -44,7 +45,7 @@
 	function filtra(nuovo) {
 		if ('modulo' in nuovo) modulo = nuovo.modulo;
 		if ('archivio' in nuovo) archivio = nuovo.archivio;
-		const chiave = archivio ?? modulo;
+		const chiave = archivio ?? CHIAVI_MODULI[modulo];
 		replaceState(chiave ? `#${chiave}` : location.pathname, {});
 	}
 </script>

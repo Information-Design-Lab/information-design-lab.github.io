@@ -1,5 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
 import { base } from '$app/paths';
+import { CHIAVI_MODULI } from '$lib/moduli';
 import { caricaCorsi } from '$lib/server/contenuti';
 
 // Groups no longer have a page: the old addresses lead to where their content is now.
@@ -13,7 +14,7 @@ export async function load({ params }) {
 		if (!nota) continue;
 		const pagina = `${base}/corsi/${corso.slug}`;
 		if (corso.tipo === 'progetto') redirect(308, `${pagina}/${nota.slug}`);
-		redirect(308, `${pagina}#${nota.modulo ?? nota.slug}`);
+		redirect(308, `${pagina}#${CHIAVI_MODULI[nota.modulo] ?? nota.slug}`);
 	}
 	error(404, 'Gruppo non trovato');
 }

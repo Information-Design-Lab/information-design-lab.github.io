@@ -2,10 +2,10 @@
 	// What a visitor needs to know about the module or the archive behind a project.
 	import { base } from '$app/paths';
 	import { PortableText } from '@portabletext/svelte';
-	import { NOMI_MODULI } from '$lib/moduli';
+	import { CHIAVI_MODULI, NOMI_MODULI } from '$lib/moduli';
 
 	const { nota, corso } = $props();
-	const ancora = $derived(nota.modulo ?? nota.slug);
+	const ancora = $derived(CHIAVI_MODULI[nota.modulo] ?? nota.slug);
 	let testo = $state(null);
 	let intero = $state(false);
 	let tagliato = $state(false);

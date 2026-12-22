@@ -1,6 +1,7 @@
 import { dev } from '$app/environment';
 import { client, urlFor, getVideoUrl } from '$lib/sanityClient';
 import { getContenuti } from '$lib/sanityQueries';
+import { CHIAVI_MODULI } from '$lib/moduli';
 import { conApertura, daStringa, separa, slugify, testoDi } from './testo';
 
 const LARGHEZZE = [400, 800, 1200, 1600, 2400];
@@ -10,7 +11,7 @@ const COPERTINE = { microbioma: 1, landsview: 3, ilcosmo: 2, 'tra-cielo-e-cement
 
 // In some courses the group is the team's project, and its documents in Sanity
 // only have the name of the module as title.
-const TITOLI_GENERICI = ['data visualization', 'information experience'];
+const TITOLI_GENERICI = ['data visualization', 'information design', 'information experience'];
 
 const perNome = (a, b) => a.localeCompare(b, 'it', { sensitivity: 'base', numeric: true });
 const persona = (s) => `${s.nome} ${s.cognome}`.replace(/\s+/g, ' ').trim();
@@ -104,7 +105,7 @@ function assegnaSlug(progetti) {
 	const conta = Map.groupBy(progetti, (p) => p.slug);
 	for (const [slug, uguali] of conta) {
 		if (uguali.length === 1) continue;
-		uguali.forEach((p) => (p.slug = `${slug}-${p.moduli[0]}`));
+		uguali.forEach((p) => (p.slug = `${slug}-${CHIAVI_MODULI[p.moduli[0]]}`));
 		if (new Set(uguali.map((p) => p.slug)).size < uguali.length)
 			throw new Error(`Più progetti con lo stesso indirizzo: ${slug}`);
 	}

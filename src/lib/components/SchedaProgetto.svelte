@@ -55,21 +55,8 @@
 	}
 	.info {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		grid-template-areas: 'titolo etichette' 'studenti studenti' 'dettagli dettagli' 'archivio archivio';
-		align-items: start;
-		gap: 0 16px;
+		grid-template-columns: minmax(0, 1fr);
 		min-width: 0;
-	}
-	.studenti {
-		grid-area: studenti;
-	}
-	.dettagli {
-		grid-area: dettagli;
-	}
-	.archivio {
-		grid-area: archivio;
-		margin-top: 10px;
 	}
 	p {
 		margin: 0;
@@ -81,7 +68,6 @@
 		margin-top: 6px;
 	}
 	.titolo {
-		grid-area: titolo;
 		margin: 0;
 		font-size: 21px;
 		font-weight: 500;
@@ -104,8 +90,11 @@
 	.etichette {
 		display: flex;
 		flex-wrap: wrap;
-		grid-area: etichette;
 		gap: 8px;
+		margin-top: 10px;
+	}
+	.archivio {
+		margin-top: 8px;
 	}
 	@media (max-width: 640px) {
 		.scheda {
@@ -113,10 +102,6 @@
 			grid-template-columns: 132px minmax(0, 1fr);
 			gap: 14px;
 			align-items: start;
-		}
-		.scheda .info {
-			grid-template-columns: minmax(0, 1fr);
-			grid-template-areas: 'titolo' 'studenti' 'dettagli' 'etichette' 'archivio';
 		}
 		.scheda .foto {
 			aspect-ratio: 4 / 3;

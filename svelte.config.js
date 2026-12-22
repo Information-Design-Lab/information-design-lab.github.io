@@ -5,7 +5,7 @@ const config = {
 	kit: {
 		prerender: {
 			handleHttpError: 'warn',
-			// The course page reads #data or #discogs as a filter, not as an element's id.
+			// The course page reads #data-visualization or #discogs as a filter, not as an element's id.
 			handleMissingId: 'ignore'
 		},
 		adapter: adapter({
