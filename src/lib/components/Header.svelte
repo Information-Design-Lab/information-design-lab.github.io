@@ -107,6 +107,8 @@
 	}
 	.nome {
 		font-weight: 600;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
 	}
 	.nome,
 	button {
@@ -143,6 +145,13 @@
 			position: absolute;
 			right: 0;
 			bottom: calc(100% + var(--spazio));
+		}
+	}
+	/* The narrowest phones: room for the logo beside the name. */
+	@media (max-width: 345px) {
+		.nome {
+			font-size: 12px;
+			letter-spacing: 0;
 		}
 	}
 </style>
