@@ -1,7 +1,7 @@
 import { dev } from '$app/environment';
 import { client, urlFor, getVideoUrl } from '$lib/sanityClient';
 import { getContenuti } from '$lib/sanityQueries';
-import { CHIAVI_MODULI } from '$lib/moduli';
+import { CHIAVI_MODULI, NOMI_MODULI } from '$lib/moduli';
 import { daStringa, pieni, slugify, testoDi } from './testo';
 
 const LARGHEZZE = [400, 800, 1200, 1600, 2400];
@@ -9,12 +9,19 @@ const LARGHEZZE = [400, 800, 1200, 1600, 2400];
 // position, from 0, of the image to use instead.
 const COPERTINE = { microbioma: 1, landsview: 3, ilcosmo: 2, 'tra-cielo-e-cemento': 3 };
 
-// One project in Sanity is one page, always. The only exception are these three groups
-// of 2023: each is a team whose work is split in two projects, one for each module, that
-// have no title of their own. They share one page, with the name and the text of the
-// group. Nothing should be added here: a new project only needs its own title.
-const GRUPPI_UNITI = ['bestiario-dell-adriatico', 'mezz-aria', 'sottosale'];
-const unito = (gruppo) => GRUPPI_UNITI.includes(gruppo.slug);
+// What a course shows, one page for each:
+// - "progetti": its projects. This is what every course does unless told otherwise
+// - "gruppi": its groups, each with the name and the text of the group and the images,
+//   videos and links of all its projects
+// The choice comes from the field "mostra" of the course in Sanity. For the courses
+// that don't have it, it is made here, with the course's slug.
+const MOSTRA = { tracce: 'gruppi' };
+const mostraGruppi = (corso) => (corso.mostra || MOSTRA[corso.slug]) === 'gruppi';
+
+// Projects that only have the name of their module as title, like those of 2023.
+const TITOLI_GENERICI = ['data visualization', 'information design', 'information experience'];
+const generico = (doc) => TITOLI_GENERICI.includes(doc.titolo.trim().toLowerCase());
+const nomeDi = (doc) => (generico(doc) && NOMI_MODULI[doc.modulo]) || doc.titolo.trim();
 
 const perNome = (a, b) =>
 	(a ?? '').localeCompare(b ?? '', 'it', { sensitivity: 'base', numeric: true });
@@ -61,6 +68,8 @@ function preparaParte(doc, titolo, slug) {
 	const abituale = doc.modulo === 'experience' ? larghe.at(-1) : larghe[0];
 	const principale = (scelta ? larghe.find((i) => i === scelta) : abituale) ?? null;
 	return {
+		// The name of this part, in a page that joins more projects.
+		nome: nomeDi(doc),
 		modulo: doc.modulo ?? null,
 		tipologia: doc.tipologia?.trim() ?? null,
 		descrizione: daStringa(doc.descrizione),
@@ -83,7 +92,7 @@ function creaProgetto({ titolo, slug, docs, corso, gruppo, archivio, testo }) {
 		corso: corso.slug,
 		gruppo: gruppo._id,
 		anno: corso.anno,
-		moduli: parti.map((p) => p.modulo).filter(Boolean),
+		moduli: [...new Set(parti.map((p) => p.modulo).filter(Boolean))],
 		archivio: archivio ? { nome: gruppo.nome, slug: gruppo.slug } : null,
 		tipologia: [...new Set(parti.map((p) => p.tipologia).filter(Boolean))].join(', '),
 		studenti: [...studenti.values()].sort((a, b) => perNome(a.cognome, b.cognome)),
@@ -94,13 +103,11 @@ function creaProgetto({ titolo, slug, docs, corso, gruppo, archivio, testo }) {
 }
 
 /**
- * What a group stands for changes from course to course:
- * - "progetto": the group is a team with one project (only in 2023, see GRUPPI_UNITI)
+ * What a group stands for, in a course that shows its projects:
  * - "modulo": the group is one of the course's modules
  * - "archivio": the group is the archive its projects start from
  */
 function tipoGruppi(gruppi) {
-	if (gruppi.some(unito)) return 'progetto';
 	const moduli = gruppi.map((g) => new Set(g.progetti.map((p) => p.modulo)));
 	const unici = new Set(moduli.flatMap((m) => [...m]));
 	if (moduli.every((m) => m.size === 1) && unici.size === gruppi.length) return 'modulo';
@@ -128,11 +135,12 @@ function preparaCorso(doc) {
 			progetti: g.progetti.filter((p) => p.titolo?.trim())
 		}))
 		.filter((g) => g.progetti.length > 0);
-	const tipo = tipoGruppi(gruppi);
+	// "progetto" means that each group is shown as one project.
+	const tipo = mostraGruppi(doc) ? 'progetto' : tipoGruppi(gruppi);
 	const corso = { titolo: doc.titolo, anno: doc.anno, slug: doc.slug || slugify(doc.titolo) };
 
 	const progetti = gruppi.flatMap((gruppo) => {
-		if (unito(gruppo)) {
+		if (tipo === 'progetto') {
 			return creaProgetto({
 				titolo: gruppo.nome,
 				slug: gruppo.slug,
@@ -142,17 +150,19 @@ function preparaCorso(doc) {
 				testo: pieni(gruppo.descrizione)
 			});
 		}
-		return gruppo.progetti.map((d) =>
-			creaProgetto({
-				titolo: d.titolo.trim(),
-				slug: d.slug || slugify(d.titolo),
+		return gruppo.progetti.map((d) => {
+			// Without a title of its own, a project takes the name of its group too.
+			const titolo = generico(d) ? `${gruppo.nome}, ${nomeDi(d)}` : nomeDi(d);
+			return creaProgetto({
+				titolo,
+				slug: (!generico(d) && d.slug) || slugify(titolo),
 				docs: [d],
 				corso,
 				gruppo,
 				archivio: tipo === 'archivio',
 				testo: daStringa(d.descrizione)
-			})
-		);
+			});
+		});
 	});
 	assegnaSlug(progetti);
 

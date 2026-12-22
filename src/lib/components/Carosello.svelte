@@ -2,17 +2,17 @@
 	/**
 	 * The images and videos of a project in a strip that scrolls sideways: by swipe,
 	 * with the buttons or with the arrow keys. The next one always shows at the edge.
-	 * `diapositive`: { immagine } or { video, copertura, sfondo }, each with its `modulo`.
+	 * `diapositive`: { immagine } or { video, copertura, sfondo }, each with its `modulo`
+	 * and the name of the `parte` of the project it belongs to.
 	 */
 	import { onMount } from 'svelte';
-	import { NOMI_MODULI } from '$lib/moduli';
 	import Foto from './Foto.svelte';
 	import Ingrandimento from './Ingrandimento.svelte';
 	import Video from './Video.svelte';
 
 	const { diapositive, immagini, titolo } = $props();
 
-	const moduli = $derived([...new Set(diapositive.map((d) => d.modulo))]);
+	const parti = $derived([...new Set(diapositive.map((d) => d.parte))]);
 
 	let striscia;
 	let ingrandimento;
@@ -113,17 +113,17 @@
 
 	{#if scorre && diapositive.length > 1}
 		<div class="comandi">
-			{#if moduli.length > 1}
-				{#each moduli as modulo}
-					{@const attivo = diapositive[indice].modulo === modulo}
+			{#if parti.length > 1}
+				{#each parti as parte}
+					{@const attivo = diapositive[indice].parte === parte}
 					<button
 						type="button"
 						class="pillola parte"
 						class:chiara={attivo}
 						aria-pressed={attivo}
-						onclick={() => vai(inizi()[diapositive.findIndex((d) => d.modulo === modulo)])}
+						onclick={() => vai(inizi()[diapositive.findIndex((d) => d.parte === parte)])}
 					>
-						{NOMI_MODULI[modulo]}
+						{parte}
 					</button>
 				{/each}
 			{/if}
@@ -215,6 +215,7 @@
 	}
 	.comandi {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: flex-end;
 		gap: 6px;
@@ -246,9 +247,6 @@
 		}
 	}
 	@media (max-width: 640px) {
-		.comandi {
-			flex-wrap: wrap;
-		}
 		.comandi .parte {
 			flex: 1;
 			justify-content: center;

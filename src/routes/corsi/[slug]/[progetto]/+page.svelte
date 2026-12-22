@@ -28,10 +28,10 @@
 			parte.video && parte.modulo === 'experience' && immagini.length > 3 ? immagini[2] : null;
 		const sfondo = immagini[0];
 		immagini = immagini.filter((i) => i !== copertura);
-		const { modulo, video } = parte;
-		const out = immagini.map((immagine) => ({ immagine, modulo }));
+		const { nome, modulo, video } = parte;
+		const out = immagini.map((immagine) => ({ immagine, modulo, parte: nome }));
 		// The video comes second, where its beginning already shows.
-		if (video) out.splice(1, 0, { video, copertura, sfondo, modulo });
+		if (video) out.splice(1, 0, { video, copertura, sfondo, modulo, parte: nome });
 		return out;
 	}
 
@@ -135,8 +135,8 @@
 				<PortableText value={progetto.testo} />
 			</Voce>
 			{#if inParti}
-				{#each ordinate as parte (parte.modulo)}
-					<Voce titolo={NOMI_MODULI[parte.modulo]}>
+				{#each ordinate as parte}
+					<Voce titolo={parte.nome}>
 						<PortableText value={parte.descrizione} />
 						{#if parte.link}
 							<div class="collegamento">{@render collegamento(parte.link)}</div>
