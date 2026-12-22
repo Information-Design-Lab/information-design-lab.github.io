@@ -92,7 +92,7 @@
 						<Foto
 							{immagine}
 							rapporto="auto"
-							sizes="(max-width: 1000px) 90vw, 75vw"
+							sizes="(max-width: 1000px) 110vw, 75vw"
 							eager={i < 2}
 							etichetta="Ingrandisci"
 						/>
@@ -234,16 +234,27 @@
 	.freccia:disabled:hover {
 		background: var(--barra);
 	}
+	/* On small screens everything has the same height and its own proportions: what is
+	   wider than the screen is seen by swiping, so the strip can stop anywhere. */
 	@media (max-width: 1000px) {
 		section {
-			/* Square pictures show whole. `svh` doesn't change while a phone's bars hide. */
-			--alta: clamp(180px, 88vw, calc(100svh - 240px));
-			--larga: 88vw;
+			/* `svh` doesn't change while a phone's bars hide. */
+			--alta: clamp(180px, 56vw, calc(100svh - 240px));
 		}
-		/* Everything has the same height here, screens too: a tap shows them whole. */
+		.striscia {
+			scroll-snap-type: x proximity;
+		}
+		.diapositiva {
+			width: calc(var(--alta) * var(--r));
+		}
 		.schermata {
 			height: var(--alta);
 			aspect-ratio: auto;
+		}
+	}
+	@media (max-width: 640px) {
+		section {
+			--alta: clamp(180px, 70vw, calc(100svh - 240px));
 		}
 	}
 	@media (max-width: 640px) {

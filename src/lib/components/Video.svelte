@@ -25,7 +25,7 @@
 <div class="cornice">
 	<button type="button" onclick={avvia}>
 		{#if copertura}
-			<Immagine immagine={copertura} alt="" sizes="(max-width: 1000px) 90vw, 75vw" eager />
+			<Immagine immagine={copertura} alt="" sizes="(max-width: 1000px) 110vw, 75vw" eager />
 		{/if}
 		<span class="etichetta">
 			<svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"
