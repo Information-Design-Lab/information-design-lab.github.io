@@ -1,7 +1,7 @@
 <script>
 	import { base } from '$app/paths';
 	import { PortableText } from '@portabletext/svelte';
-	import { NOMI_MODULI } from '$lib/moduli';
+	import { docenteDi, NOMI_MODULI } from '$lib/moduli';
 	import Carosello from '$lib/components/Carosello.svelte';
 	import Voce from '$lib/components/Voce.svelte';
 
@@ -108,7 +108,12 @@
 			{/if}
 			{#if progetto.moduli.length}
 				<Voce titolo={progetto.moduli.length > 1 ? 'Moduli' : 'Modulo'}>
-					{progetto.moduli.map((m) => NOMI_MODULI[m]).join(', ')}
+					<ul>
+						{#each progetto.moduli as modulo}
+							{@const docente = docenteDi(modulo, corso.anno)}
+							<li>{NOMI_MODULI[modulo]}{docente ? ` (${docente})` : ''}</li>
+						{/each}
+					</ul>
 				</Voce>
 			{/if}
 			{#if progetto.tipologia}<Voce titolo="Tipologia">{progetto.tipologia}</Voce>{/if}
