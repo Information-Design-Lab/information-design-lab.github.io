@@ -155,6 +155,52 @@ button.pillola:hover {
     background: var(--barra);
 }
 
+/* What a menu opens, under its button. */
+.tendina {
+    position: absolute;
+    top: calc(100% + var(--spazio));
+    right: 0;
+    left: 0;
+    max-height: calc(100dvh - var(--testata) - var(--margine));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    background: rgba(37, 33, 30, 0.86);
+    backdrop-filter: blur(36px) brightness(0.55);
+
+    &:not([hidden]) {
+        animation: apri 0.2s ease-out;
+    }
+}
+
+@keyframes apri {
+    from {
+        opacity: 0;
+        translate: 0 -6px;
+    }
+}
+
+.freccia {
+    flex: none;
+    fill: var(--spento);
+    transition: rotate 0.2s;
+
+    [aria-expanded='true'] > & {
+        rotate: 180deg;
+        fill: currentColor;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tendina:not([hidden]) {
+        animation: none;
+    }
+
+    .freccia {
+        transition: none;
+    }
+}
+
 .spento {
     color: var(--spento);
 }

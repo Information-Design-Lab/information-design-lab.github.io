@@ -35,18 +35,15 @@
 		return out;
 	}
 
-	// Next to the title there is the project's link or, without one, its video. When
-	// more parts have a link, each is with the text of its part.
+	// The project's link is next to the title. When more parts have one, each is with the
+	// text of its part.
 	const link = $derived(parti.map((p) => p.link).filter(Boolean));
-	const conVideo = $derived(!link.length && parti.some((p) => p.video));
-
-	let carosello = $state(null);
 </script>
 
 {#snippet collegamento(link)}
 	{#if link}
-		<a class="pillola chiara" href={link.url} target="_blank" rel="noopener">
-			{link.etichetta}
+		<a class="pillola chiara" href={link} target="_blank" rel="noopener">
+			Apri il progetto
 			<svg
 				aria-hidden="true"
 				width="10"
@@ -64,7 +61,6 @@
 	{#key progetto.percorso}
 		{#if ordinate.some((p) => immaginiDi(p).length || p.video)}
 			<Carosello
-				bind:this={carosello}
 				diapositive={ordinate.flatMap(diapositive)}
 				immagini={ordinate.flatMap(immaginiDi)}
 				titolo={progetto.titolo}
@@ -74,11 +70,7 @@
 
 	<div class="griglia testata">
 		<h1 class="pillola mezza">{progetto.titolo} <span>{corso.anno}</span></h1>
-		<a
-			class="pillola"
-			class:mezza={!conVideo && link.length !== 1}
-			href="{base}/corsi/{corso.slug}"
-		>
+		<a class="pillola" class:mezza={link.length !== 1} href="{base}/corsi/{corso.slug}">
 			{corso.titolo}
 			<svg aria-hidden="true" width="7" height="10" viewBox="0 0 7 10" fill="currentColor"
 				><path d="M7 0v10L0 5z" /></svg
@@ -86,13 +78,6 @@
 		</a>
 		{#if link.length === 1}
 			{@render collegamento(link[0])}
-		{:else if conVideo}
-			<button type="button" class="pillola chiara" onclick={() => carosello.guardaVideo()}>
-				Guarda il video
-				<svg aria-hidden="true" width="10" height="10" viewBox="0 0 16 16" fill="currentColor"
-					><path d="M3 1.500v13l11-6.500z" /></svg
-				>
-			</button>
 		{/if}
 	</div>
 

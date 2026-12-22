@@ -6,15 +6,6 @@ const LEAD_MIN = 80;
 
 export const testoDi = (block) => (block.children ?? []).map((c) => c.text ?? '').join('');
 
-export const slugify = (testo) =>
-	testo
-		.normalize('NFD')
-		.replace(/[\u0300-\u036f]/g, '')
-		.replace(/ß/g, 'ss')
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, '-')
-		.replace(/^-|-$/g, '');
-
 export const daStringa = (testo) =>
 	(testo ?? '')
 		.split(/\n+/)

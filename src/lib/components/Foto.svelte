@@ -1,16 +1,28 @@
 <script>
 	/**
 	 * A rounded picture. Under the mouse it grows a little and shows a label in the
-	 * middle, which only repeats what is written elsewhere or what a click does.
+	 * middle, with a second line if there is one. They only repeat what is written
+	 * elsewhere or what a click does.
 	 */
 	import Immagine from './Immagine.svelte';
 
-	const { immagine, alt = undefined, etichetta, sizes, rapporto = '1', eager = false } = $props();
+	const {
+		immagine,
+		alt = undefined,
+		etichetta,
+		sotto = '',
+		sizes,
+		rapporto = '1',
+		eager = false
+	} = $props();
 </script>
 
 <span class="foto" style:aspect-ratio={rapporto}>
 	<Immagine {immagine} {alt} {sizes} {eager} />
-	<span class="etichetta" aria-hidden="true">{etichetta}</span>
+	<span class="etichette" aria-hidden="true">
+		<span>{etichetta}</span>
+		{#if sotto}<span>{sotto}</span>{/if}
+	</span>
 </span>
 
 <style>
@@ -27,28 +39,36 @@
 		height: 100%;
 		object-fit: cover;
 	}
-	.etichetta {
+	.etichette {
 		position: absolute;
-		top: 50%;
-		left: 50%;
-		max-width: calc(100% - 24px);
-		padding: 7px var(--lato);
-		border-radius: 18px;
-		background: rgba(37, 33, 30, 0.62);
-		backdrop-filter: blur(18px);
-		color: var(--testo);
-		text-align: center;
+		inset: 12px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
 		opacity: 0;
-		translate: -50% -50%;
 		scale: 0.9;
 		pointer-events: none;
 	}
-	:global(:is(a, button):focus-visible) > .foto .etichetta {
+	.etichette > span {
+		max-width: 100%;
+		padding: 7px var(--lato);
+		border-radius: 18px;
+		/* Dark enough to read the text over a white picture. */
+		background: rgba(37, 33, 30, 0.78);
+		backdrop-filter: blur(18px);
+		color: var(--testo);
+		text-align: center;
+		text-wrap: balance;
+		overflow-wrap: break-word;
+	}
+	:global(:is(a, button):focus-visible) > .foto .etichette {
 		opacity: 1;
 		scale: 1;
 	}
 	@media (hover: hover) {
-		:global(:is(a, button):hover) > .foto .etichetta {
+		:global(:is(a, button):hover) > .foto .etichette {
 			opacity: 1;
 			scale: 1;
 		}
@@ -57,7 +77,7 @@
 		.foto :global(img) {
 			transition: scale 0.4s cubic-bezier(0.2, 0, 0.2, 1);
 		}
-		.etichetta {
+		.etichette {
 			transition:
 				opacity 0.15s,
 				scale 0.2s cubic-bezier(0.2, 0, 0.2, 1);

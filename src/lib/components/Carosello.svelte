@@ -16,7 +16,6 @@
 
 	let striscia;
 	let ingrandimento;
-	let video = $state([]);
 	let indice = $state(0);
 	let scorre = $state(true);
 	// Where a scroll started by a button is going, to count quick clicks right.
@@ -64,12 +63,6 @@
 		e.preventDefault();
 		passo(e.key === 'ArrowLeft' ? -1 : 1);
 	}
-
-	export function guardaVideo() {
-		const i = diapositive.findIndex((d) => d.video);
-		vai(inizi()[i]);
-		video[i].avvia();
-	}
 </script>
 
 <svelte:window onkeydown={tasti} onresize={misura} />
@@ -105,7 +98,7 @@
 						/>
 					</button>
 				{:else}
-					<Video bind:this={video[i]} {src} {copertura} {sfondo} {titolo} />
+					<Video {src} {copertura} {sfondo} {titolo} />
 				{/if}
 			</div>
 		{/each}

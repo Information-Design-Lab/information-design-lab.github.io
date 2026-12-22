@@ -1,12 +1,15 @@
 <script>
+	/**
+	 * The cover of a project. Its title and students appear over it, under the mouse or
+	 * when it is reached with the keyboard. Touch screens have no hover: there the title
+	 * is below.
+	 */
 	import { base } from '$app/paths';
-	import { NOMI_MODULI } from '$lib/moduli';
 	import Foto from './Foto.svelte';
 
-	// `essenziale` leaves out the students and the module.
-	const { progetto, livello = 'h3', essenziale = false, eager = false } = $props();
+	const { progetto, livello = 'h3', eager = false } = $props();
 
-	const moduli = $derived(progetto.moduli.map((m) => NOMI_MODULI[m]).join(', '));
+	const studenti = $derived(progetto.studenti.join(', '));
 </script>
 
 <a href="{base}{progetto.percorso}">
@@ -14,50 +17,39 @@
 		immagine={progetto.copertina}
 		alt=""
 		etichetta={progetto.titolo}
+		sotto={studenti}
 		sizes="(max-width: 1000px) 75vw, 38vw"
 		{eager}
 	/>
-	<div class="info">
-		<div class="testa">
-			<svelte:element this={livello} class="titolo">{progetto.titolo}</svelte:element>
-			{#if progetto.corso}<span>{progetto.anno}</span>{/if}
-		</div>
-		<!-- Outside its course's page the card says which course it is from. -->
-		{#if progetto.corso}<p>{progetto.corso.titolo}</p>{/if}
-		{#if !essenziale}
-			{#if progetto.studenti.length}<p>{progetto.studenti.join(', ')}</p>{/if}
-			<p>{moduli}</p>
-		{/if}
+	<div class="sotto">
+		<svelte:element this={livello}>{progetto.titolo}</svelte:element>
+		<p class="visually-hidden">{studenti}</p>
 	</div>
 </a>
 
 <style>
 	a,
 	a:hover {
+		position: relative;
 		color: inherit;
 		text-decoration: none;
 	}
 	a:focus-visible {
 		border-radius: var(--raggio);
 	}
-	.info {
-		padding: 10px var(--lato) 22px;
-	}
-	.testa {
-		display: flex;
-		justify-content: space-between;
-		gap: 12px;
-	}
-	.titolo {
+	.sotto {
+		padding: 8px 8px 14px;
 		overflow-wrap: anywhere;
 	}
-	p {
-		margin: 0;
-		color: var(--spento);
-	}
-	@media (max-width: 640px) {
-		.info {
-			padding: 8px 8px 18px;
+	/* Where the title is over the picture, here it is only for screen readers. */
+	@media (hover: hover) {
+		.sotto {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			padding: 0;
+			overflow: hidden;
+			clip-path: inset(50%);
 		}
 	}
 </style>

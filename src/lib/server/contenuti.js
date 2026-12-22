@@ -2,7 +2,8 @@ import { dev } from '$app/environment';
 import { client, urlFor, getVideoUrl } from '$lib/sanityClient';
 import { getContenuti } from '$lib/sanityQueries';
 import { CHIAVI_MODULI, NOMI_MODULI } from '$lib/moduli';
-import { daStringa, pieni, slugify, testoDi } from './testo';
+import { slugify } from '$lib/testo';
+import { daStringa, pieni, testoDi } from './testo';
 
 const LARGHEZZE = [400, 800, 1200, 1600, 2400];
 // Projects whose usual cover is a logo, an empty screen or a work in progress:
@@ -23,9 +24,9 @@ const TITOLI_GENERICI = ['data visualization', 'information design', 'informatio
 const generico = (doc) => TITOLI_GENERICI.includes(doc.titolo.trim().toLowerCase());
 const nomeDi = (doc) => (generico(doc) && NOMI_MODULI[doc.modulo]) || doc.titolo.trim();
 
-const perNome = (a, b) =>
+export const perNome = (a, b) =>
 	(a ?? '').localeCompare(b ?? '', 'it', { sensitivity: 'base', numeric: true });
-const persona = (s) => `${s.nome ?? ''} ${s.cognome ?? ''}`.replace(/\s+/g, ' ').trim();
+export const persona = (s) => `${s.nome ?? ''} ${s.cognome ?? ''}`.replace(/\s+/g, ' ').trim();
 
 // A student deleted in Sanity can still be in a list, as an empty entry.
 const personeDi = (docs) =>
@@ -51,11 +52,6 @@ function preparaImmagine(immagine, alt) {
 
 const orizzontale = (i) => i.w / i.h >= 1.3 && i.w >= 1000;
 
-function preparaLink(url) {
-	if (!url) return null;
-	return { url, etichetta: /instagram\.com/.test(url) ? 'Vedi su Instagram' : 'Apri il progetto' };
-}
-
 /** One module's worth of material: images, video and link of a Sanity project. */
 function preparaParte(doc, titolo, slug) {
 	const immagini = (doc.immagini ?? [])
@@ -76,7 +72,7 @@ function preparaParte(doc, titolo, slug) {
 		principale,
 		immagini: immagini.filter((i) => i !== principale),
 		video: getVideoUrl(doc.video),
-		link: preparaLink(doc.link)
+		link: doc.link || null
 	};
 }
 
@@ -184,9 +180,7 @@ export function caricaCorsi() {
 export const scheda = (p) => ({
 	titolo: p.titolo,
 	percorso: `/corsi/${p.corso}/${p.slug}`,
-	anno: p.anno,
 	moduli: p.moduli,
-	tipologia: p.tipologia,
 	studenti: p.studenti.map(persona),
 	copertina: p.copertina
 });

@@ -4,7 +4,7 @@
 	let avviato = $state(false);
 	let pronto = $state(false);
 
-	export function avvia() {
+	function avvia() {
 		avviato = true;
 		if (!copertura) video.currentTime = 0;
 		video.play();

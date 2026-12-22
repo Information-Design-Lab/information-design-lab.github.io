@@ -23,7 +23,7 @@
 
 	<div class="griglia selezione">
 		{#each data.selezione as progetto, i (progetto.percorso)}
-			<SchedaProgetto {progetto} livello="h2" essenziale eager={i < 4} />
+			<SchedaProgetto {progetto} livello="h2" eager={i < 4} />
 		{/each}
 	</div>
 	<a class="pillola" href="{base}/progetti">

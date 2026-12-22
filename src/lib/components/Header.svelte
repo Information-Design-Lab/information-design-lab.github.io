@@ -57,7 +57,7 @@
 		onclick={() => apri(nome)}
 	>
 		{testo}
-		<svg aria-hidden="true" width="10" height="7" viewBox="0 0 10 7" fill="currentColor"
+		<svg class="freccia" aria-hidden="true" width="10" height="7" viewBox="0 0 10 7"
 			><path d="M0 0h10L5 7z" /></svg
 		>
 	</button>
@@ -70,7 +70,7 @@
 		{@render pulsante('laboratorio', 'Il laboratorio')}
 		<div class="logo"><Logo /></div>
 
-		<div id="menu-progetti" class="pannello menu" hidden={menu.aperto !== 'progetti'}>
+		<div id="menu-progetti" class="pannello tendina" hidden={menu.aperto !== 'progetti'}>
 			<div class="riga intestazione" aria-hidden="true">
 				<span>Corso</span><span>Progetti</span><span>Anno</span>
 			</div>
@@ -91,7 +91,7 @@
 				{/each}
 			</ul>
 		</div>
-		<div id="menu-laboratorio" class="pannello menu" hidden={menu.aperto !== 'laboratorio'}>
+		<div id="menu-laboratorio" class="pannello tendina" hidden={menu.aperto !== 'laboratorio'}>
 			<Laboratorio {laboratorio} />
 		</div>
 	</nav>
@@ -137,36 +137,6 @@
 	button[aria-expanded='true'] {
 		background: var(--barra-attiva);
 	}
-	svg {
-		flex: none;
-		color: var(--spento);
-		transition: rotate 0.2s;
-	}
-	button[aria-expanded='true'] svg {
-		rotate: 180deg;
-		color: var(--testo);
-	}
-	.menu {
-		position: absolute;
-		top: calc(100% + var(--spazio));
-		right: 0;
-		left: 0;
-		max-height: calc(100dvh - var(--testata) - var(--margine));
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		scrollbar-width: thin;
-		background: rgba(37, 33, 30, 0.86);
-		backdrop-filter: blur(36px) brightness(0.55);
-	}
-	.menu:not([hidden]) {
-		animation: apri 0.2s ease-out;
-	}
-	@keyframes apri {
-		from {
-			opacity: 0;
-			translate: 0 -6px;
-		}
-	}
 	.riga {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 80px 48px;
@@ -211,12 +181,6 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.menu:not([hidden]) {
-			animation: none;
-		}
-		svg {
-			transition: none;
-		}
 		.anteprima {
 			display: none;
 		}
