@@ -38,7 +38,7 @@
 	// "A, B e C"
 	const elenco = new Intl.ListFormat('it');
 
-	// The project's link is next to the title. When more parts have one, each is with the
+	// The project's link is under its information. When more parts have one, each is with the
 	// text of its part.
 	const link = $derived(parti.map((p) => p.link).filter(Boolean));
 </script>
@@ -86,37 +86,32 @@
 		{/if}
 	{/key}
 
-	<div class="griglia testata">
-		<h1 class="pillola mezza">{progetto.titolo} <span>{corso.anno}</span></h1>
-		<a class="pillola" class:mezza={link.length !== 1} href="{base}/corsi/{corso.slug}">
-			{corso.titolo}
-			{@render freccia('M7 0v10L0 5z')}
-		</a>
-		{#if link.length === 1}
-			{@render collegamento(link[0])}
-		{/if}
-	</div>
-
 	<div class="affiancata testi">
-		<div class="pannello">
-			{#if progetto.studenti.length}
-				<Voce titolo={progetto.studenti.length > 1 ? 'Studenti' : 'Studente'}>
-					<ul>
-						{#each progetto.studenti as studente}<li>{studente}</li>{/each}
-					</ul>
-				</Voce>
-			{/if}
-			{#if progetto.moduli.length}
-				<Voce titolo={progetto.moduli.length > 1 ? 'Moduli' : 'Modulo'}>
-					<ul>
-						{#each progetto.moduli as modulo}
-							{@const docente = docenteDi(modulo, corso.anno)}
-							<li>{NOMI_MODULI[modulo]}{docente ? ` (${docente})` : ''}</li>
-						{/each}
-					</ul>
-				</Voce>
-			{/if}
-			{#if progetto.tipologia}<Voce titolo="Tipologia">{progetto.tipologia}</Voce>{/if}
+		<div class="dati">
+			<div class="pannello">
+				<Voce titolo="Progetto"><h1>{progetto.titolo}</h1></Voce>
+				<Voce titolo="Corso"><a href="{base}/corsi/{corso.slug}">{corso.titolo}</a></Voce>
+				<Voce titolo="Anno">{corso.anno}</Voce>
+				{#if progetto.studenti.length}
+					<Voce titolo={progetto.studenti.length > 1 ? 'Studenti' : 'Studente'}>
+						<ul>
+							{#each progetto.studenti as studente}<li>{studente}</li>{/each}
+						</ul>
+					</Voce>
+				{/if}
+				{#if progetto.moduli.length}
+					<Voce titolo={progetto.moduli.length > 1 ? 'Moduli' : 'Modulo'}>
+						<ul>
+							{#each progetto.moduli as modulo}
+								{@const docente = docenteDi(modulo, corso.anno)}
+								<li>{NOMI_MODULI[modulo]}{docente ? ` (${docente})` : ''}</li>
+							{/each}
+						</ul>
+					</Voce>
+				{/if}
+				{#if progetto.tipologia}<Voce titolo="Tipologia">{progetto.tipologia}</Voce>{/if}
+			</div>
+			{#if link.length === 1}{@render collegamento(link[0])}{/if}
 		</div>
 		<div class="pannello">
 			<Voce titolo="Descrizione">
@@ -157,10 +152,8 @@
 </main>
 
 <style>
-	.testata {
-		margin-top: 32px;
-	}
 	h1 {
+		font-weight: 600;
 		overflow-wrap: anywhere;
 	}
 	svg {
@@ -170,7 +163,11 @@
 		color: var(--spento);
 	}
 	.testi {
-		margin-top: var(--spazio);
+		margin-top: 32px;
+	}
+	.dati {
+		display: grid;
+		gap: var(--spazio);
 	}
 	.collegamento {
 		max-width: 220px;
