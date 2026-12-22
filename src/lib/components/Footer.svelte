@@ -8,7 +8,7 @@
 	<div class="pannello">
 		{#each elenchi as { titolo, testo }}
 			<section>
-				{#if titolo}<h2 class="spento">{titolo}</h2>{/if}
+				{#if titolo}<h2>{titolo}</h2>{/if}
 				<PortableText value={testo} />
 			</section>
 		{/each}
@@ -28,6 +28,10 @@
 		justify-content: space-between;
 		gap: 2px 16px;
 		padding-block: 7px;
+		color: var(--spento);
+	}
+	.pannello :global(:is(a:hover, a:focus-visible)) {
+		color: var(--testo);
 	}
 	section {
 		display: flex;
@@ -50,24 +54,42 @@
 	.righe :global(p + p)::before {
 		content: ' · ';
 	}
+	/* Three groups with one thing per line: side by side, then one under the other. */
 	@media (max-width: 1000px) {
 		footer {
 			padding-top: 120px;
 		}
 		.pannello {
 			display: grid;
-			gap: 4px;
-			padding-block: 12px;
+			grid-template-columns: repeat(3, auto);
+			padding-block: 8px;
+			/* Tall lines, to tap the links easily. */
+			line-height: 30px;
 		}
-		section {
-			display: grid;
-			grid-template-columns: auto minmax(0, 1fr);
-		}
-		section :global(ul) {
+		section,
+		section :global(ul),
+		.righe :global(p) {
 			display: block;
 		}
-		section :global(li:not(:last-child))::after {
+		section :global(li:not(:last-child))::after,
+		.righe :global(p + p)::before {
 			content: none;
+		}
+		.righe :global(p) {
+			margin: 0;
+		}
+	}
+	@media (max-width: 760px) {
+		.pannello {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0;
+			padding-block: 0;
+		}
+		.pannello > * {
+			padding-block: 8px;
+		}
+		.pannello > * + * {
+			border-top: 1px solid var(--riga);
 		}
 	}
 </style>
