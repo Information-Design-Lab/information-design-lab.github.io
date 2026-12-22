@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { caricaCorsi, riassunto, scheda, stessiStudenti } from '$lib/server/contenuti';
+import { caricaCorsi, riassunto, scheda } from '$lib/server/contenuti';
 
 export async function load({ params }) {
 	const corsi = await caricaCorsi();
@@ -15,7 +15,6 @@ export async function load({ params }) {
 		progetto: { ...scheda(progetto), testo: progetto.testo, parti: progetto.parti },
 		// In the courses where the group is the project, its text is already the main one.
 		nota: corso.tipo === 'progetto' ? null : corso.note.find((n) => n.id === progetto.gruppo),
-		altri: stessiStudenti(corsi, progetto).map(scheda),
 		precedente: vicino(indice - 1),
 		successivo: vicino(indice + 1),
 		meta: {

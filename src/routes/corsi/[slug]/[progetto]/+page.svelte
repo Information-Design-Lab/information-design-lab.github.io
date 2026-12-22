@@ -7,7 +7,6 @@
 	import Ingrandimento from '$lib/components/Ingrandimento.svelte';
 	import NotaContesto from '$lib/components/NotaContesto.svelte';
 	import Prosa from '$lib/components/Prosa.svelte';
-	import SchedaProgetto from '$lib/components/SchedaProgetto.svelte';
 	import Video from '$lib/components/Video.svelte';
 
 	const { data } = $props();
@@ -199,21 +198,6 @@
 			{/each}
 		{:else}
 			<section class="materiali">{@render materiali(parti[0])}</section>
-		{/if}
-
-		{#if data.altri.length}
-			<section class="colonne altri">
-				<h2 class="sezione">
-					{progetto.studenti.length > 1
-						? 'Altri progetti degli stessi studenti'
-						: `Altri progetti di ${progetto.studenti[0]}`}
-				</h2>
-				<div class="griglia">
-					{#each data.altri as altro (altro.percorso)}
-						<SchedaProgetto progetto={altro} />
-					{/each}
-				</div>
-			</section>
 		{/if}
 	</main>
 
@@ -415,15 +399,6 @@
 		letter-spacing: -0.03em;
 		text-transform: uppercase;
 	}
-	.altri {
-		padding: 40px var(--margine) 72px;
-		border-top: 2px solid #fff;
-	}
-	.griglia {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
-		gap: 36px 24px;
-	}
 	nav {
 		display: flex;
 		flex-wrap: wrap;
@@ -505,10 +480,6 @@
 		}
 		.sezione {
 			font-size: 28px;
-		}
-		.altri {
-			padding-top: 28px;
-			padding-bottom: 40px;
 		}
 		nav {
 			flex-direction: column;

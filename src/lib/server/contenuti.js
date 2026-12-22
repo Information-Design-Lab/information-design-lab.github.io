@@ -192,13 +192,6 @@ export const scheda = (p) => ({
 	copertina: p.copertina
 });
 
-export const stessiStudenti = (corsi, progetto) => {
-	const ids = new Set(progetto.studenti.map((s) => s._id));
-	return corsi
-		.flatMap((c) => c.progetti)
-		.filter((p) => p !== progetto && p.studenti.some((s) => ids.has(s._id)));
-};
-
 export const riassunto = (blocks) => {
 	const t = blocks.map(testoDi).join(' ').trim();
 	return t.length > 200 ? `${t.slice(0, 197).replace(/\s+\S*$/, '')}…` : t;
