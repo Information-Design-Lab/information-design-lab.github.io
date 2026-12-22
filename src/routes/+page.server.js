@@ -1,7 +1,5 @@
-import { client } from '$lib/sanityClient';
-import { getHome } from '$lib/sanityQueries';
 import { caricaCorsi, scheda } from '$lib/server/contenuti';
-import { conApertura, testoDi } from '$lib/server/testo';
+import { caricaHome } from '$lib/server/home';
 
 // Digital projects to show in place of the first one, when its cover says little.
 const DIGITALI = ['vapor'];
@@ -17,11 +15,10 @@ function anteprime(progetti) {
 }
 
 export async function load() {
-	const [home, corsi] = await Promise.all([client.fetch(getHome()), caricaCorsi()]);
+	const [home, corsi] = await Promise.all([caricaHome(), caricaCorsi()]);
 	return {
-		descrizione: conApertura(home.descrizione),
-		// The small headings in this text are the old credits of the site: the page has its own.
-		info: home.info.filter((b) => b.style !== 'h6' && testoDi(b).trim()),
+		breve: home.breve,
+		crediti: home.crediti,
 		corsi: corsi.map((c) => ({
 			titolo: c.titolo,
 			anno: c.anno,

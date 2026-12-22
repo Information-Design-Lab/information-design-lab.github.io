@@ -3,8 +3,8 @@
 	import { PortableText } from '@portabletext/svelte';
 	import { stileCorso } from '$lib/colore';
 	import { createSquareAtMouse } from '$lib/cursorEffect.js';
+	import Crediti from '$lib/components/Crediti.svelte';
 	import Immagine from '$lib/components/Immagine.svelte';
-	import Prosa from '$lib/components/Prosa.svelte';
 
 	const { data } = $props();
 
@@ -19,11 +19,8 @@
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div class="testata" onmousemove={quadrati}>
 			<h1 class="visually-hidden">Information design lab</h1>
-			<div class="apertura"><PortableText value={data.descrizione.apertura} /></div>
-			<div class="colonne">
-				<Prosa testo={data.descrizione.testo} />
-				<div class="info"><PortableText value={data.info} /></div>
-			</div>
+			<div class="apertura"><PortableText value={data.breve} /></div>
+			<a class="pulsante" href="{base}/laboratorio">Come è strutturato il laboratorio</a>
 		</div>
 
 		<section aria-label="Corsi">
@@ -46,17 +43,15 @@
 		</section>
 	</main>
 
-	<footer>
-		Design and development by <a href="https://calib.ro/" target="_blank" rel="noopener">Calibro</a>
-	</footer>
+	<Crediti testo={data.crediti} />
 </div>
 
 <style>
 	.testata {
 		display: flex;
 		flex-direction: column;
-		gap: 48px;
-		padding: 40px var(--margine) 64px;
+		gap: 32px;
+		padding: 40px var(--margine) 56px;
 	}
 	.apertura :global(p) {
 		margin: 0;
@@ -66,6 +61,23 @@
 		line-height: 1.2;
 		letter-spacing: -0.02em;
 		text-wrap: pretty;
+	}
+	.pulsante {
+		display: inline-flex;
+		align-items: center;
+		align-self: flex-start;
+		min-height: 44px;
+		padding: 0 20px;
+		border: 1px solid #fff;
+		border-radius: 99px;
+		color: #fff;
+		font-size: 16px;
+		font-weight: 500;
+		text-decoration: none;
+	}
+	.pulsante:hover {
+		background: #fff;
+		color: #000;
 	}
 	.corso {
 		display: flex;
@@ -131,47 +143,9 @@
 		object-fit: cover;
 		background: #161616;
 	}
-	.info :global(h5) {
-		margin: 24px 0 4px;
-		font-size: 14px;
-		font-weight: 400;
-		color: #ababab;
-		text-transform: lowercase;
-	}
-	.info :global(h5::first-letter) {
-		text-transform: uppercase;
-	}
-	.info :global(h5:first-child) {
-		margin-top: 0;
-	}
-	.info :global(ul) {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	.info :global(p),
-	.info :global(li) {
-		margin: 0;
-		font-size: 18px;
-		font-weight: 500;
-		line-height: 1.6;
-	}
-	.info :global(a:hover),
-	footer a:hover {
-		color: #ababab;
-	}
-	footer {
-		padding: 24px var(--margine) 40px;
-		border-top: 1px solid #4a4a4a;
-		font-size: 15px;
-		color: #ababab;
-	}
-	footer a {
-		color: #fff;
-	}
 	@media (max-width: 640px) {
 		.testata {
-			gap: 28px;
+			gap: 24px;
 			padding-top: 24px;
 			padding-bottom: 40px;
 		}

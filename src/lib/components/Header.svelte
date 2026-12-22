@@ -1,6 +1,7 @@
 <script>
 	import { browser } from '$app/environment';
 	import { base } from '$app/paths';
+	import { page } from '$app/stores';
 
 	let lastScrollTop = 0;
 	let headerElement;
@@ -31,12 +32,18 @@
 	bind:this={headerElement}
 	class="container-fluid bg-black header sticky-top border-2 border-bottom"
 >
-	<div class="row d-flex justify-content-between align-items-center h-100">
-		<div class="col-auto">
+	<div class="riga">
+		<div>
 			<a class="nome" href="{base}/">Information design lab</a>
 		</div>
-		<div class="col-auto d-none d-md-block">
-			<img class="logo" src="{base}/logo_srm.png" alt="Information design lab" />
+		<div class="destra">
+			<a
+				class="voce"
+				href="{base}/laboratorio"
+				aria-current={$page.url.pathname === `${base}/laboratorio` ? 'page' : null}
+				>Il laboratorio</a
+			>
+			<img class="logo d-none d-md-block" src="{base}/logo_srm.png" alt="Information design lab" />
 		</div>
 	</div>
 </header>
@@ -52,6 +59,33 @@
 		text-decoration: none;
 		text-transform: uppercase;
 	}
+	.riga {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		height: 100%;
+		white-space: nowrap;
+	}
+	.destra {
+		display: flex;
+		align-items: center;
+		gap: 32px;
+	}
+	.voce {
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+		color: #fff;
+		font-size: 16px;
+		font-weight: 500;
+		text-decoration: none;
+		text-underline-offset: 5px;
+	}
+	.voce:hover,
+	.voce[aria-current] {
+		text-decoration: underline;
+	}
 	.header {
 		height: 64px;
 		transition: transform 0.3s ease-in-out;
@@ -62,7 +96,10 @@
 	}
 	@media (max-width: 640px) {
 		.nome {
-			font-size: 18px;
+			font-size: clamp(14px, 4.4vw, 16px);
+		}
+		.voce {
+			font-size: 15px;
 		}
 	}
 </style>
