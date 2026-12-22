@@ -98,7 +98,7 @@
 	</div>
 
 	<div class="affiancata testi">
-		<div>
+		<div class="pannello">
 			{#if progetto.studenti.length}
 				<Voce titolo={progetto.studenti.length > 1 ? 'Studenti' : 'Studente'}>
 					<ul>
@@ -113,7 +113,7 @@
 			{/if}
 			{#if progetto.tipologia}<Voce titolo="Tipologia">{progetto.tipologia}</Voce>{/if}
 		</div>
-		<div>
+		<div class="pannello">
 			<Voce titolo="Descrizione">
 				{#each ordinate as parte}
 					<div class="parte">
@@ -165,8 +165,7 @@
 		color: var(--spento);
 	}
 	.testi {
-		padding: 10px var(--lato) 0;
-		column-gap: calc(var(--lato) * 2 + var(--spazio));
+		margin-top: var(--spazio);
 	}
 	.collegamento {
 		max-width: 220px;
@@ -194,10 +193,5 @@
 	}
 	.dopo {
 		grid-column: -2;
-	}
-	@media (max-width: 1000px) {
-		.testi {
-			row-gap: 0;
-		}
 	}
 </style>

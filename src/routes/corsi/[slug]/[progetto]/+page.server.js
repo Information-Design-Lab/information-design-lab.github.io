@@ -12,7 +12,12 @@ export async function load({ params }) {
 
 	return {
 		corso: { titolo: corso.titolo, anno: corso.anno, slug: corso.slug },
-		progetto: { ...scheda(progetto), gruppo: progetto.gruppo, parti: progetto.parti },
+		progetto: {
+			...scheda(progetto),
+			tipologia: progetto.tipologia,
+			gruppo: progetto.gruppo,
+			parti: progetto.parti
+		},
 		precedente: vicino(indice - 1),
 		successivo: vicino(indice + 1),
 		meta: {
