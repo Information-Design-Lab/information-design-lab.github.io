@@ -28,9 +28,9 @@
 </svelte:head>
 
 <div class="sito">
-	<Header corsi={data.menu} laboratorio={data.laboratorio} />
+	{#if data?.menu}<Header corsi={data.menu} laboratorio={data.laboratorio} />{/if}
 	{@render children()}
-	<Footer {...data.footer} />
+	{#if data?.footer}<Footer {...data.footer} />{/if}
 </div>
 
 <style>
