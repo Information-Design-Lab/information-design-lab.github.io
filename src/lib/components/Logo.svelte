@@ -10,7 +10,7 @@
 	rel="noopener"
 	aria-label="UNIRSM Design"
 >
-	<img src="{base}/logo_srm.svg" alt="" width="95" height="22" />
+	<img src="{base}/logo_srm.png" alt="" width="189" height="43" />
 </a>
 
 <style>
