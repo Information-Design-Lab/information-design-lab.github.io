@@ -12,6 +12,8 @@
 
 	const { diapositive, immagini, titolo } = $props();
 
+	// Videos are all close to 16:9.
+	const proporzioni = ({ immagine }) => (immagine ? immagine.w / immagine.h : 16 / 9);
 	const parti = $derived([...new Set(diapositive.map((d) => d.parte))]);
 
 	let striscia;
@@ -67,7 +69,10 @@
 
 <svelte:window onkeydown={tasti} onresize={misura} />
 
-<section aria-label="Immagini e video del progetto">
+<section
+	aria-label="Immagini e video del progetto"
+	style:--prima={Math.max(16 / 9, proporzioni(diapositive[0]))}
+>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<div
 		class="striscia"
@@ -81,7 +86,7 @@
 			<div
 				class="diapositiva"
 				class:schermata={modulo === 'data'}
-				style:--r={immagine ? immagine.w / immagine.h : 16 / 9}
+				style:--r={proporzioni({ immagine })}
 			>
 				{#if immagine}
 					<button
@@ -92,7 +97,7 @@
 						<Foto
 							{immagine}
 							rapporto="auto"
-							sizes="(max-width: 1000px) 110vw, 75vw"
+							sizes="(max-width: 1000px) 90vw, 75vw"
 							eager={i < 2}
 							etichetta="Ingrandisci"
 						/>
@@ -234,15 +239,12 @@
 	.freccia:disabled:hover {
 		background: var(--barra);
 	}
-	/* On small screens everything has the same height and its own proportions: what is
-	   wider than the screen is seen by swiping, so the strip can stop anywhere. */
+	/* On small screens everything has the same height and its own proportions. The first
+	   one is whole and leaves room for a bit of the second. */
 	@media (max-width: 1000px) {
 		section {
 			/* `svh` doesn't change while a phone's bars hide. */
-			--alta: clamp(180px, 56vw, calc(100svh - 240px));
-		}
-		.striscia {
-			scroll-snap-type: x proximity;
+			--alta: min(86vw / var(--prima), max(180px, 100svh - 240px));
 		}
 		.diapositiva {
 			width: calc(var(--alta) * var(--r));
@@ -250,11 +252,6 @@
 		.schermata {
 			height: var(--alta);
 			aspect-ratio: auto;
-		}
-	}
-	@media (max-width: 640px) {
-		section {
-			--alta: clamp(180px, 70vw, calc(100svh - 240px));
 		}
 	}
 	@media (max-width: 640px) {
