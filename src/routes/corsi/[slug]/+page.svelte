@@ -56,7 +56,7 @@
 	<div class="affiancata">
 		<div class="informazioni">
 			<div class="titolo">
-				<h1 class="pillola">{corso.titolo}</h1>
+				<h1 class="pillola">{corso.titolo} <span>{corso.anno}</span></h1>
 				<a class="pillola" href="{base}/progetti">
 					Tutti i progetti
 					<svg aria-hidden="true" width="7" height="10" viewBox="0 0 7 10" fill="currentColor"
@@ -65,7 +65,6 @@
 				</a>
 			</div>
 			<div class="pannello">
-				<Voce titolo="Anno">{corso.anno}</Voce>
 				<Voce titolo="Progetti">{corso.progetti.length}</Voce>
 				<Voce titolo="Descrizione">
 					<PortableText value={corso.descrizione} />
@@ -118,9 +117,6 @@
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: var(--spazio);
-	}
-	h1 {
-		font-weight: 600;
 	}
 	svg {
 		flex: none;

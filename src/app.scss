@@ -22,6 +22,10 @@ $body-color: #ece7e1;
     --spento: #a59c93;
     --riga: rgba(236, 231, 225, 0.14);
 
+    /* The only two text sizes. The rest is told apart by position and contrast. */
+    --corpo: 13px;
+    --corpo-grande: 16px;
+
     --margine: 10px;
     --spazio: 10px;
     --altezza: 32px;
@@ -34,6 +38,8 @@ $body-color: #ece7e1;
 
 @media (max-width: 1000px) {
     :root {
+        --corpo: 14px;
+        --corpo-grande: 17px;
         --altezza: 44px;
         --lato: 16px;
     }
@@ -52,7 +58,7 @@ html {
 }
 
 body {
-    font-size: 13px;
+    font-size: var(--corpo);
     line-height: 1.45;
     letter-spacing: 0.01em;
     -webkit-font-smoothing: antialiased;

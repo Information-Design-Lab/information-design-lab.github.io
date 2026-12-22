@@ -215,7 +215,6 @@
 		gap: var(--spazio);
 	}
 	h1 {
-		font-weight: 600;
 		overflow-wrap: anywhere;
 	}
 	svg {

@@ -1,29 +1,32 @@
 import { caricaCorsi, scheda } from '$lib/server/contenuti';
 import { caricaHome } from '$lib/server/home';
 
-// Digital projects to show before the others, where the first covers say little.
-const DIGITALI = ['vapor', 'xyz'];
-
-/** Four projects that show what a course is about: installations and digital ones, mixed. */
-function anteprime(progetti) {
-	const fisici = progetti.filter((p) => p.moduli.includes('experience'));
-	const digitali = progetti
-		.filter((p) => !p.moduli.includes('experience'))
-		.sort((a, b) => DIGITALI.includes(b.slug) - DIGITALI.includes(a.slug));
-	const scelti = progetti.flatMap((_, i) => [fisici[i], digitali[i]]);
-	return scelti.filter((p) => p?.copertina).slice(0, 4);
-}
+// The projects on the home page, in this order: the last part of their address.
+// To change the selection, edit this list.
+const SELEZIONE = [
+	'tiriamo-le-fila',
+	'vapor',
+	'sottosale',
+	'autopoiesi',
+	'in-vacui',
+	'permesso-negato',
+	'marginalia',
+	'mezz-aria',
+	'microbioma',
+	'xyz',
+	'bestiario-dell-adriatico',
+	'forme-fragili'
+];
 
 export async function load() {
 	const [{ breve }, corsi] = await Promise.all([caricaHome(), caricaCorsi()]);
+	const progetti = corsi.flatMap(({ titolo, slug, progetti }) =>
+		progetti.map((p) => ({ ...scheda(p), slug: p.slug, corso: { titolo, slug } }))
+	);
 	return {
 		breve,
-		corsi: corsi.map((c) => ({
-			titolo: c.titolo,
-			anno: c.anno,
-			slug: c.slug,
-			progetti: c.progetti.length,
-			anteprime: anteprime(c.progetti).map(scheda)
-		}))
+		totale: progetti.length,
+		// A project that is no longer in Sanity is left out.
+		selezione: SELEZIONE.map((slug) => progetti.find((p) => p.slug === slug)).filter(Boolean)
 	};
 }
