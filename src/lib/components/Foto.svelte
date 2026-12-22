@@ -1,8 +1,8 @@
 <script>
 	/**
 	 * A rounded picture. Under the mouse it grows a little and shows a label in the
-	 * middle, with a second line if there is one. They only repeat what is written
-	 * elsewhere or what a click does.
+	 * middle, and under it a line of plain text (`sotto`) over a darker picture. They
+	 * only repeat what is written elsewhere or what a click does.
 	 */
 	import Immagine from './Immagine.svelte';
 
@@ -10,7 +10,7 @@
 		immagine,
 		alt = undefined,
 		etichetta,
-		sotto = '',
+		sotto = null,
 		sizes,
 		rapporto = '1',
 		eager = false
@@ -19,8 +19,9 @@
 
 <span class="foto" style:aspect-ratio={rapporto}>
 	<Immagine {immagine} {alt} {sizes} {eager} />
+	{#if sotto !== null}<span class="velo"></span>{/if}
 	<span class="etichette" aria-hidden="true">
-		<span>{etichetta}</span>
+		<span class="etichetta">{etichetta}</span>
 		{#if sotto}<span>{sotto}</span>{/if}
 	</span>
 </span>
@@ -39,6 +40,13 @@
 		height: 100%;
 		object-fit: cover;
 	}
+	/* Dark enough to read the text over a white picture. */
+	.velo {
+		position: absolute;
+		inset: 0;
+		background: rgba(22, 20, 18, 0.68);
+		opacity: 0;
+	}
 	.etichette {
 		position: absolute;
 		inset: 12px;
@@ -46,29 +54,31 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 6px;
+		gap: 8px;
+		color: var(--testo);
+		text-align: center;
+		text-wrap: balance;
+		overflow-wrap: break-word;
 		opacity: 0;
 		scale: 0.9;
 		pointer-events: none;
 	}
 	.etichette > span {
 		max-width: 100%;
-		padding: 7px var(--lato);
+		padding-inline: var(--lato);
+	}
+	.etichette > .etichetta {
+		padding-block: 7px;
 		border-radius: 18px;
-		/* Dark enough to read the text over a white picture. */
 		background: rgba(37, 33, 30, 0.78);
 		backdrop-filter: blur(18px);
-		color: var(--testo);
-		text-align: center;
-		text-wrap: balance;
-		overflow-wrap: break-word;
 	}
-	:global(:is(a, button):focus-visible) > .foto .etichette {
+	:global(:is(a, button):focus-visible) > .foto :is(.velo, .etichette) {
 		opacity: 1;
 		scale: 1;
 	}
 	@media (hover: hover) {
-		:global(:is(a, button):hover) > .foto .etichette {
+		:global(:is(a, button):hover) > .foto :is(.velo, .etichette) {
 			opacity: 1;
 			scale: 1;
 		}
@@ -77,6 +87,7 @@
 		.foto :global(img) {
 			transition: scale 0.4s cubic-bezier(0.2, 0, 0.2, 1);
 		}
+		.velo,
 		.etichette {
 			transition:
 				opacity 0.15s,
