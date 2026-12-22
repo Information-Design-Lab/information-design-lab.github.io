@@ -17,9 +17,13 @@
 <div class="pagina">
 	<main>
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div class="apertura" onmousemove={quadrati}>
+		<div class="testata" onmousemove={quadrati}>
 			<h1 class="visually-hidden">Information design lab</h1>
-			<PortableText value={data.descrizione.apertura} />
+			<div class="apertura"><PortableText value={data.descrizione.apertura} /></div>
+			<div class="colonne">
+				<Prosa testo={data.descrizione.testo} />
+				<div class="info"><PortableText value={data.info} /></div>
+			</div>
 		</div>
 
 		<section aria-label="Corsi">
@@ -40,14 +44,6 @@
 				</a>
 			{/each}
 		</section>
-
-		<section class="laboratorio">
-			<h2 class="sezione">Il laboratorio</h2>
-			<div class="colonne">
-				<Prosa testo={data.descrizione.testo} />
-				<div class="info"><PortableText value={data.info} /></div>
-			</div>
-		</section>
 	</main>
 
 	<footer>
@@ -56,7 +52,10 @@
 </div>
 
 <style>
-	.apertura {
+	.testata {
+		display: flex;
+		flex-direction: column;
+		gap: 48px;
 		padding: 40px var(--margine) 64px;
 	}
 	.apertura :global(p) {
@@ -132,18 +131,6 @@
 		object-fit: cover;
 		background: #161616;
 	}
-	.laboratorio {
-		padding: 40px var(--margine) 72px;
-		border-top: 2px solid #fff;
-	}
-	.sezione {
-		margin: 0 0 36px;
-		font-size: 60px;
-		font-weight: 400;
-		line-height: 1;
-		letter-spacing: -0.03em;
-		text-transform: uppercase;
-	}
 	.info :global(h5) {
 		margin: 24px 0 4px;
 		font-size: 14px;
@@ -183,9 +170,10 @@
 		color: #fff;
 	}
 	@media (max-width: 640px) {
-		.apertura {
+		.testata {
+			gap: 28px;
 			padding-top: 24px;
-			padding-bottom: 36px;
+			padding-bottom: 40px;
 		}
 		.corso {
 			gap: 16px;
@@ -200,14 +188,6 @@
 		}
 		.immagini :global(img) {
 			aspect-ratio: 1;
-		}
-		.laboratorio {
-			padding-top: 28px;
-			padding-bottom: 48px;
-		}
-		.sezione {
-			margin-bottom: 24px;
-			font-size: 40px;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
