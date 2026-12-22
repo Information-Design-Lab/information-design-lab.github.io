@@ -16,8 +16,6 @@
 
 	let testata;
 	const pulsanti = {};
-	// The picture that follows the mouse over the list of courses.
-	let anteprima = $state(null);
 
 	const apri = (nome) => (menu.aperto = menu.aperto === nome ? null : nome);
 	afterNavigate(() => (menu.aperto = null));
@@ -34,15 +32,6 @@
 	function uscita(event) {
 		if (event.relatedTarget && !testata.contains(event.relatedTarget)) menu.aperto = null;
 	}
-	function segui(event, voce) {
-		anteprima =
-			event.pointerType === 'mouse' && voce.immagine
-				? { src: voce.immagine, x: event.clientX, y: event.clientY }
-				: null;
-	}
-	$effect(() => {
-		if (!menu.aperto) anteprima = null;
-	});
 </script>
 
 <svelte:window onkeydown={tasti} onclick={fuori} />
@@ -74,14 +63,13 @@
 			<div class="riga intestazione" aria-hidden="true">
 				<span>Corso</span><span>Progetti</span><span>Anno</span>
 			</div>
-			<ul onpointerleave={() => (anteprima = null)}>
+			<ul>
 				{#each voci as voce (voce.via)}
 					<li>
 						<a
 							class="riga"
 							href="{base}{voce.via}"
 							aria-current={$page.url.pathname === base + voce.via ? 'page' : null}
-							onpointermove={(e) => segui(e, voce)}
 						>
 							<span>{voce.titolo}</span>
 							<span>{voce.progetti}<span class="visually-hidden"> progetti</span></span>
@@ -96,15 +84,6 @@
 		</div>
 	</nav>
 </header>
-
-{#if anteprima}
-	<img
-		class="anteprima"
-		src={anteprima.src}
-		alt=""
-		style="translate: {anteprima.x}px {anteprima.y}px"
-	/>
-{/if}
 
 <style>
 	header {
@@ -152,22 +131,8 @@
 	.intestazione {
 		color: var(--spento);
 	}
-	a.riga:hover {
-		color: var(--spento);
-	}
 	a.riga[aria-current] > :first-child {
 		text-decoration: underline;
-	}
-	.anteprima {
-		position: fixed;
-		top: 16px;
-		left: 16px;
-		z-index: 11;
-		width: 120px;
-		height: 120px;
-		border-radius: 28px;
-		object-fit: cover;
-		pointer-events: none;
 	}
 	/* The menus take a second row: the logo goes on the first one, over the name's bar. */
 	@media (max-width: 1000px) {
@@ -178,11 +143,6 @@
 			position: absolute;
 			right: 0;
 			bottom: calc(100% + var(--spazio));
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.anteprima {
-			display: none;
 		}
 	}
 </style>

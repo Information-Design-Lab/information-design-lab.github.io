@@ -39,7 +39,6 @@ function preparaImmagine(immagine, alt) {
 	const misure = [...LARGHEZZE.filter((n) => n < w), Math.min(w, 2400)];
 	return {
 		src: url(Math.min(w, 1200)),
-		piccola: url(240),
 		srcset: [...new Set(misure)].map((n) => `${url(n)} ${n}w`).join(', '),
 		w,
 		h,

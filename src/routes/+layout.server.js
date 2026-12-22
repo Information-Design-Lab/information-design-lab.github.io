@@ -9,8 +9,7 @@ export async function load() {
 			titolo: c.titolo,
 			slug: c.slug,
 			anno: c.anno,
-			progetti: c.progetti.length,
-			immagine: c.progetti.find((p) => p.copertina)?.copertina.piccola
+			progetti: c.progetti.length
 		})),
 		laboratorio,
 		footer
