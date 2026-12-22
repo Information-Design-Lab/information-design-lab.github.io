@@ -48,7 +48,6 @@
 				</a>
 			</div>
 			<div class="pannello">
-				<Voce titolo="Progetti">{corso.progetti.length}</Voce>
 				<Voce titolo="Descrizione">
 					<PortableText value={corso.descrizione} />
 				</Voce>
