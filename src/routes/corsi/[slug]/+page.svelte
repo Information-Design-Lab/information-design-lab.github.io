@@ -1,76 +1,295 @@
 <script>
-	import { base } from '$app/paths';
+	import { afterNavigate, replaceState } from '$app/navigation';
 	import { PortableText } from '@portabletext/svelte';
+	import { stileCorso } from '$lib/colore';
+	import { NOMI_MODULI } from '$lib/moduli';
+	import Prosa from '$lib/components/Prosa.svelte';
+	import SchedaProgetto from '$lib/components/SchedaProgetto.svelte';
+
 	const { data } = $props();
+	const corso = $derived(data.corso);
+
+	let modulo = $state(null);
+	let archivio = $state(null);
+	let filtri = $state(null);
+
+	const perModulo = $derived(corso.tipo !== 'progetto');
+	const archivi = $derived(corso.tipo === 'archivio' ? corso.note : []);
+	const notaArchivio = $derived(archivi.find((a) => a.slug === archivio));
+
+	const nellArchivio = $derived(
+		corso.progetti.filter((p) => !archivio || p.archivio?.slug === archivio)
+	);
+	const visibili = $derived(nellArchivio.filter((p) => !modulo || p.moduli.includes(modulo)));
+	const moduli = $derived(
+		['data', 'experience'].map((id) => ({
+			id,
+			quanti: nellArchivio.filter((p) => p.moduli.includes(id)).length
+		}))
+	);
+	// The module or archive picked in the filter is introduced above its projects.
+	const nota = $derived(
+		notaArchivio ?? corso.note.find((n) => n.modulo && n.modulo === modulo) ?? null
+	);
+
+	// The filter is kept in the address (#data, #discogs), so it can be linked to.
+	function leggiIndirizzo() {
+		const chiave = decodeURIComponent(location.hash.slice(1));
+		modulo = perModulo && chiave in NOMI_MODULI ? chiave : null;
+		archivio = archivi.some((a) => a.slug === chiave) ? chiave : null;
+		if (modulo || archivio) filtri?.scrollIntoView();
+	}
+	afterNavigate(leggiIndirizzo);
+
+	function filtra(nuovo) {
+		if ('modulo' in nuovo) modulo = nuovo.modulo;
+		if ('archivio' in nuovo) archivio = nuovo.archivio;
+		const chiave = archivio ?? modulo;
+		replaceState(chiave ? `#${chiave}` : location.pathname, {});
+	}
 </script>
 
-<div class="flex-grow-1 d-flex flex-column justify-content-between">
-	{#if data.corso}
-		<div class="container-fluid mt-1 sticky-top bg-blur">
-			<div class="row">
-				<div class="col-md-12 border-2 border-bottom border-white py-1">
-					<h1 class="d-flex align-items-start gap-3">
-						<span class="fw-normal text-uppercase">{data.corso.titolo}</span>
-						<span
-							class="badge fw-semibold rounded-pill text-white fs-6 mt-2 py-1 px-2"
-							style="box-shadow: inset 0 0 4px 2px {'#' + data.corso.colore}, 0 0 4px 2px {'#' +
-								data.corso.colore}; 
-						border: 1px solid {'#' + data.corso.colore}; background-color: {'#' + data.corso.colore}"
-							>{data.corso.anno}</span
-						>
-					</h1>
-				</div>
+<div class="pagina" style={stileCorso(corso.colore)}>
+	<main>
+		<section class="testata">
+			<div class="titolo">
+				<h1 class="titolone" class:lungo={corso.titolo.length > 21}>{corso.titolo}</h1>
+				<span class="anno">{corso.anno}</span>
 			</div>
-		</div>
-		<div class="container-fluid mt-4 flex-grow-1">
-			<div class="row">
-				<div class="col-md-12 col-sm-12">
-					<p class="fs-4 fw-semibold">
-						<PortableText value={data.corso.descrizione} />
-					</p>
-				</div>
-			</div>
-		</div>
-		{#if data.corso.gruppi && data.corso.gruppi.length > 0}
-			<div class="container-fluid mt-4">
-				<div class="row">
-					<div class="col-12">
-						{#each data.corso.gruppi as gruppo, index}
-							<div
-								class="border-white px-3 py-1 group-item"
-								class:border-top={index !== 0}
-								class:border-bottom={index !== data.corso.gruppi.length - 1}
-								style="--corso-color: #{data.corso.colore};"
-							>
-								<a
-									href="{base}/gruppi/{gruppo.slug.current}"
-									class="text-decoration-none text-white"
-								>
-									<p class="fw-normal text-uppercase fw-big my-0">{gruppo.nome}</p>
-								</a>
-							</div>
+			<div class="colonne">
+				<Prosa {...corso.descrizione} />
+				<div>
+					<h2 class="conta">{corso.studenti.length} studenti</h2>
+					<ul class="studenti">
+						{#each corso.studenti as studente}
+							<li>{studente}</li>
 						{/each}
-					</div>
+					</ul>
 				</div>
 			</div>
-		{/if}
+		</section>
+
+		<section class="progetti">
+			<div class="barra" bind:this={filtri}>
+				<h2 class="sezione">Progetti</h2>
+				{#if perModulo}
+					<div class="filtri" role="group" aria-label="Filtra i progetti">
+						<div class="gruppo">
+							<button type="button" aria-pressed={!modulo} onclick={() => filtra({ modulo: null })}>
+								Tutti {nellArchivio.length}
+							</button>
+							{#each moduli as { id, quanti } (id)}
+								<button
+									type="button"
+									aria-pressed={modulo === id}
+									onclick={() => filtra({ modulo: id })}
+								>
+									{NOMI_MODULI[id]}
+									{quanti}
+								</button>
+							{/each}
+						</div>
+						{#if archivi.length}
+							<div class="gruppo">
+								<span class="nome">Archivio</span>
+								{#each archivi as a (a.slug)}
+									<button
+										type="button"
+										class="neutro"
+										aria-pressed={archivio === a.slug}
+										onclick={() => filtra({ archivio: archivio === a.slug ? null : a.slug })}
+									>
+										{a.nome}
+									</button>
+								{/each}
+							</div>
+						{/if}
+					</div>
+				{/if}
+			</div>
+
+			{#if nota}
+				<div class="nota">
+					<PortableText value={nota.testo} />
+					<div class="piccolo"><PortableText value={[...nota.crediti, ...nota.grazie]} /></div>
+				</div>
+			{/if}
+
+			<div class="griglia">
+				{#each visibili as progetto (progetto.percorso)}
+					<SchedaProgetto {progetto} />
+				{/each}
+			</div>
+		</section>
+	</main>
+
+	{#if corso.grazie.length}
+		<footer class="piccolo"><PortableText value={corso.grazie} /></footer>
 	{/if}
 </div>
 
 <style>
-	.group-item a p {
-		transition: all 0.3s ease-in-out;
+	.testata {
+		display: flex;
+		flex-direction: column;
+		gap: 56px;
+		padding: 40px var(--margine) 64px;
 	}
-	.group-item:hover a p {
-		color: var(--corso-color);
-		filter: blur(2px);
+	.titolo {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 20px;
 	}
-	.fw-big {
-		font-size: 4rem;
+	.anno {
+		flex: none;
+		padding: 6px 12px;
+		border-radius: 99px;
+		background: var(--corso);
+		box-shadow: 0 0 6px 2px var(--corso);
+		color: var(--corso-testo);
+		font-size: 16px;
+		font-weight: 700;
+		line-height: 1;
 	}
-	@media (max-width: 768px) {
-		.fw-big {
-			font-size: 2rem;
+	.conta {
+		margin: 0 0 14px;
+		font-size: 16px;
+		font-weight: 500;
+		color: #ababab;
+	}
+	.studenti {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		columns: 2;
+		column-gap: 24px;
+	}
+	.studenti li {
+		break-inside: avoid;
+		font-size: 18px;
+		font-weight: 500;
+		line-height: 1.6;
+	}
+	.barra {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+		scroll-margin-top: 88px;
+	}
+	.filtri {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px 40px;
+	}
+	.gruppo {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px;
+	}
+	.nome {
+		font-size: 14px;
+		color: #ababab;
+	}
+	.filtri button {
+		min-height: 44px;
+		padding: 0 20px;
+		border: 1px solid var(--corso);
+		border-radius: 99px;
+		background: none;
+		color: #fff;
+		font-size: 16px;
+		font-weight: 500;
+	}
+	.filtri .neutro {
+		border-color: #6b6b6b;
+	}
+	.filtri button:hover {
+		border-color: #fff;
+	}
+	.filtri button[aria-pressed='true'] {
+		border-color: var(--corso);
+		background: var(--corso);
+		color: var(--corso-testo);
+	}
+	.progetti {
+		display: flex;
+		flex-direction: column;
+		gap: 36px;
+		padding: 40px var(--margine) 72px;
+		border-top: 2px solid #fff;
+	}
+	.sezione {
+		margin: 0;
+		font-size: 60px;
+		font-weight: 400;
+		line-height: 1;
+		letter-spacing: -0.03em;
+		text-transform: uppercase;
+	}
+	.nota {
+		max-width: 800px;
+	}
+	.nota :global(p) {
+		margin: 0 0 10px;
+		font-size: 20px;
+		font-weight: 500;
+		line-height: 1.4;
+		text-wrap: pretty;
+	}
+	.piccolo :global(p),
+	.nota .piccolo :global(p) {
+		margin: 0;
+		max-width: 680px;
+		font-size: 15px;
+		font-weight: 400;
+		line-height: 1.45;
+		color: #ababab;
+	}
+	.griglia {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+		gap: 48px 24px;
+	}
+	footer {
+		padding: 24px var(--margine) 40px;
+		border-top: 1px solid #4a4a4a;
+	}
+	@media (max-width: 640px) {
+		.testata {
+			gap: 28px;
+			padding-top: 24px;
+			padding-bottom: 40px;
+		}
+		.studenti li {
+			font-size: 15px;
+		}
+		.filtri .gruppo {
+			gap: 8px;
+		}
+		.filtri button {
+			padding: 0 14px;
+			font-size: 15px;
+		}
+		.nome {
+			width: 100%;
+		}
+		.sezione {
+			font-size: 40px;
+		}
+		.nota :global(p) {
+			font-size: 17px;
+		}
+		.progetti {
+			gap: 24px;
+			padding-top: 28px;
+			padding-bottom: 48px;
+		}
+		.griglia {
+			row-gap: 24px;
 		}
 	}
 </style>

@@ -11,74 +11,33 @@ export const getCorsi = () => {
       } `
 };
 
-export const getCorsoBySlug = (slug) => {
-    return `*[_type == "corso" && slug.current == "${slug}"][0]{
+// Every course with its groups and their projects, in one request.
+export const getContenuti = () => {
+    return `*[_type == "corso"] | order(anno desc){
         _id,
         titolo,
         anno,
         colore,
-        slug,
+        "slug": slug.current,
         descrizione,
-        "gruppi": *[_type == "gruppo" && references(^._id)]{
+        "gruppi": *[_type == "gruppo" && corso._ref == ^._id] | order(nome asc){
             _id,
-            slug,
-            nome
-        } | order(nome asc)
-    }`
-};
-
-
-export const getGruppi = (slug) => {
-    return slug ? `*[_type=="gruppo" && slug.current == "${slug}"]{
-        nome, descrizione, 
-        "corso":{"titolo":corso->titolo,
-        "id":corso->_id,
-        "colore":corso->colore,
-        "slug":corso->slug,
-        "anno":corso->anno},
-        "progetti":*[_type=="progetto" && references(^._id)]{
-            titolo,
-            _id,
+            nome,
+            "slug": slug.current,
             descrizione,
-            modulo,
-            tipologia,
-            immagini,
-            video,
-            link,
-            studenti[]->{
-                nome,
-                cognome,
+            studenti[]->{_id, nome, cognome},
+            "progetti": *[_type == "progetto" && gruppo._ref == ^._id]{
+                _id,
+                titolo,
+                "slug": slug.current,
+                descrizione,
+                modulo,
+                tipologia,
+                video,
+                link,
+                immagini[]{..., "dimensioni": asset->metadata.dimensions{width, height}},
+                studenti[]->{_id, nome, cognome}
             }
-        },
-        studenti[]->{
-            nome,
-            cognome,
-        } | order(cognome asc),
-        "prev": *[_type == "gruppo" && corso->_id == ^.corso->_id && nome < ^.nome] | order(nome desc)[0] {
-            nome,
-            slug
-        },
-        "next": *[_type == "gruppo" && corso->_id == ^.corso->_id && nome > ^.nome] | order(nome)[0] {
-            nome,
-            slug
-        }
-    } | order(nome asc) `
-        : `*[_type=="gruppo"]{
-        nome, descrizione, 
-        "corso":{"titolo":corso->titolo,
-        "id":corso->_id,
-        "colore":corso->colore,
-        "slug":corso->slug,
-        "anno":corso->anno},
-        "progetti":*[_type=="progetto" && references(^._id)]{
-            titolo,
-            _id,
-            descrizione,
-            modulo,
-            tipologia,
-            immagini,
-            video,
-            link,
         }
     }`
 };

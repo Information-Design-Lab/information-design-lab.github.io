@@ -4,7 +4,9 @@ import adapter from '@sveltejs/adapter-static';
 const config = {
 	kit: {
 		prerender: {
-			handleHttpError: 'warn'
+			handleHttpError: 'warn',
+			// The course page reads #data or #discogs as a filter, not as an element's id.
+			handleMissingId: 'ignore'
 		},
 		adapter: adapter({
 			fallback: '404.html',

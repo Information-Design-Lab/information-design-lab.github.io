@@ -1,0 +1,19 @@
+import { error, redirect } from '@sveltejs/kit';
+import { base } from '$app/paths';
+import { caricaCorsi } from '$lib/server/contenuti';
+
+// Groups no longer have a page: the old addresses lead to where their content is now.
+export async function entries() {
+	return (await caricaCorsi()).flatMap((c) => c.note.map((n) => ({ slug: n.slug })));
+}
+
+export async function load({ params }) {
+	for (const corso of await caricaCorsi()) {
+		const nota = corso.note.find((n) => n.slug === params.slug);
+		if (!nota) continue;
+		const pagina = `${base}/corsi/${corso.slug}`;
+		if (corso.tipo === 'progetto') redirect(308, `${pagina}/${nota.slug}`);
+		redirect(308, `${pagina}#${nota.modulo ?? nota.slug}`);
+	}
+	error(404, 'Gruppo non trovato');
+}

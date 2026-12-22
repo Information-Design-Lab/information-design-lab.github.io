@@ -1,0 +1,84 @@
+<script>
+	const { src, titolo, copertura = null, sfondo = null } = $props();
+	let video = $state(null);
+	let avviato = $state(false);
+	let pronto = $state(false);
+
+	export function avvia() {
+		video.scrollIntoView({ block: 'center' });
+		avviato = true;
+		if (!copertura) video.currentTime = 0;
+		video.play();
+		video.focus();
+	}
+</script>
+
+<!-- The background shows while the video's own frame is loading. -->
+<div
+	class="cornice"
+	style:background-image={sfondo && !copertura && !pronto ? `url("${sfondo.src}")` : null}
+>
+	<!-- Without a cover image, "#t" makes the browser show a frame of the video as its cover. -->
+	<!-- svelte-ignore a11y_media_has_caption -->
+	<video
+		bind:this={video}
+		class:coperto={copertura && !avviato}
+		src={copertura ? src : `${src}#t=2`}
+		poster={copertura?.src}
+		preload={copertura ? 'none' : 'metadata'}
+		controls={avviato}
+		playsinline
+		onloadeddata={() => (pronto = true)}
+		aria-label="Video del progetto {titolo}"
+	></video>
+	{#if !avviato}
+		<button type="button" onclick={avvia}>
+			<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"
+				><path d="M3 1.5v13l11-6.500z" /></svg
+			>
+			Guarda il video
+		</button>
+	{/if}
+</div>
+
+<style>
+	.cornice {
+		position: relative;
+		background: #161616 center / cover;
+		aspect-ratio: 16 / 9;
+	}
+	video {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+	.coperto {
+		object-fit: cover;
+	}
+	button {
+		position: absolute;
+		left: 24px;
+		bottom: 24px;
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 56px;
+		padding: 0 26px;
+		border: 0;
+		border-radius: 99px;
+		background: var(--corso);
+		color: var(--corso-testo);
+		font-size: 18px;
+		font-weight: 600;
+	}
+	@media (max-width: 640px) {
+		button {
+			left: 12px;
+			bottom: 12px;
+			min-height: 44px;
+			padding: 0 18px;
+			font-size: 16px;
+		}
+	}
+</style>
