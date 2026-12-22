@@ -30,7 +30,8 @@ jobs:
 
       - name: build
         env:
-          PUBLIC_BASE_PATH: ${{ secrets.PUBLIC_BASE_PATH }}
+          # The site is at the root of its address, not in a folder.
+          PUBLIC_BASE_PATH: ''
           PUBLIC_SANITY_PROJECT_ID: ${{ secrets.PUBLIC_SANITY_PROJECT_ID }}
           PUBLIC_SANITY_DATASET: ${{ secrets.PUBLIC_SANITY_DATASET }}
         run: |
