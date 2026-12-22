@@ -35,6 +35,9 @@
 		return out;
 	}
 
+	// "A, B e C"
+	const elenco = new Intl.ListFormat('it');
+
 	// The project's link is next to the title. When more parts have one, each is with the
 	// text of its part.
 	const link = $derived(parti.map((p) => p.link).filter(Boolean));
@@ -57,6 +60,21 @@
 	{/if}
 {/snippet}
 
+{#snippet freccia(d)}
+	<svg aria-hidden="true" width="7" height="10" viewBox="0 0 7 10" fill="currentColor"
+		><path {d} /></svg
+	>
+{/snippet}
+
+<!-- On one line: when there is no room, the names are cut before the title. -->
+{#snippet vicino(direzione, { titolo, studenti })}
+	<span class="vicino">
+		<span class="visually-hidden">{direzione}: </span>
+		<span>{titolo}</span>
+		{#if studenti.length}<span class="spento">di {elenco.format(studenti)}</span>{/if}
+	</span>
+{/snippet}
+
 <main>
 	{#key progetto.percorso}
 		{#if ordinate.some((p) => immaginiDi(p).length || p.video)}
@@ -72,9 +90,7 @@
 		<h1 class="pillola mezza">{progetto.titolo} <span>{corso.anno}</span></h1>
 		<a class="pillola" class:mezza={link.length !== 1} href="{base}/corsi/{corso.slug}">
 			{corso.titolo}
-			<svg aria-hidden="true" width="7" height="10" viewBox="0 0 7 10" fill="currentColor"
-				><path d="M7 0v10L0 5z" /></svg
-			>
+			{@render freccia('M7 0v10L0 5z')}
 		</a>
 		{#if link.length === 1}
 			{@render collegamento(link[0])}
@@ -122,14 +138,14 @@
 	<nav class="affiancata" aria-label="Altri progetti del corso">
 		{#if data.precedente}
 			<a class="pillola" href="{base}{data.precedente.percorso}">
-				<span class="spento">Precedente</span>
-				<span>{data.precedente.titolo}</span>
+				{@render freccia('M7 0v10L0 5z')}
+				{@render vicino('Precedente', data.precedente)}
 			</a>
 		{/if}
 		{#if data.successivo}
 			<a class="pillola dopo" href="{base}{data.successivo.percorso}">
-				<span class="spento">Successivo</span>
-				<span>{data.successivo.titolo}</span>
+				{@render vicino('Successivo', data.successivo)}
+				{@render freccia('M0 0v10L7 5z')}
 			</a>
 		{/if}
 	</nav>
@@ -161,6 +177,20 @@
 	}
 	nav {
 		margin-top: 48px;
+	}
+	.vicino {
+		display: flex;
+		flex: 1;
+		gap: 0.3em;
+		min-width: 0;
+	}
+	.vicino > span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.vicino > .spento {
+		flex-shrink: 9999;
 	}
 	.dopo {
 		grid-column: -2;
