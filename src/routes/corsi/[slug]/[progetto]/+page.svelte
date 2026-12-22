@@ -11,9 +11,12 @@
 	const parti = $derived(progetto.parti);
 	const inParti = $derived(parti.length > 1);
 
-	// The first picture is a wide one, when there is one. In a project made of two
-	// parts its part comes first, so that the pictures of each part stay together.
-	const conApertura = $derived(parti.findLast((p) => p.principale) ?? parti[0]);
+	// A project's video comes before everything else. Without one, the first picture is a
+	// wide one, if there is. In a project made of two parts the part it belongs to comes
+	// first, so that the pictures of each part stay together.
+	const conApertura = $derived(
+		parti.find((p) => p.video) ?? parti.findLast((p) => p.principale) ?? parti[0]
+	);
 	const ordinate = $derived([conApertura, ...parti.filter((p) => p !== conApertura)]);
 
 	const immaginiDi = (parte) => [
@@ -21,18 +24,15 @@
 		...parte.immagini
 	];
 	function diapositive(parte) {
-		let immagini = immaginiDi(parte);
-		// Installations have heavy videos, slow to show a frame of their own: when there
-		// are enough pictures, one becomes the video's cover.
-		const copertura =
-			parte.video && parte.modulo === 'experience' && immagini.length > 3 ? immagini[2] : null;
-		const sfondo = immagini[0];
-		immagini = immagini.filter((i) => i !== copertura);
 		const { nome, modulo, video } = parte;
-		const out = immagini.map((immagine) => ({ immagine, modulo, parte: nome }));
-		// The video comes second, where its beginning already shows.
-		if (video) out.splice(1, 0, { video, copertura, sfondo, modulo, parte: nome });
-		return out;
+		const immagini = immaginiDi(parte);
+		// The first picture covers the video until it is played, so it isn't shown again
+		// next to it.
+		const copertura = video ? (immagini.shift() ?? null) : null;
+		return [
+			...(video ? [{ video, copertura, modulo, parte: nome }] : []),
+			...immagini.map((immagine) => ({ immagine, modulo, parte: nome }))
+		];
 	}
 
 	// "A, B e C"
@@ -88,9 +88,12 @@
 
 	<div class="affiancata testi">
 		<div class="dati">
+			<a class="pillola" href="{base}/corsi/{corso.slug}">
+				{corso.titolo}
+				{@render freccia('M7 0v10L0 5z')}
+			</a>
 			<div class="pannello">
 				<Voce titolo="Progetto"><h1>{progetto.titolo}</h1></Voce>
-				<Voce titolo="Corso"><a href="{base}/corsi/{corso.slug}">{corso.titolo}</a></Voce>
 				<Voce titolo="Anno">{corso.anno}</Voce>
 				{#if progetto.studenti.length}
 					<Voce titolo={progetto.studenti.length > 1 ? 'Studenti' : 'Studente'}>

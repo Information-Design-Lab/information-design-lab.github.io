@@ -2,7 +2,7 @@
 	/**
 	 * The images and videos of a project in a strip that scrolls sideways: by swipe,
 	 * with the buttons or with the arrow keys. The next one always shows at the edge.
-	 * `diapositive`: { immagine } or { video, copertura, sfondo }, each with its `modulo`
+	 * `diapositive`: { immagine } or { video, copertura }, each with its `modulo`
 	 * and the name of the `parte` of the project it belongs to.
 	 */
 	import { onMount } from 'svelte';
@@ -77,7 +77,7 @@
 		bind:this={striscia}
 		onscroll={misura}
 	>
-		{#each diapositive as { immagine, video: src, copertura, sfondo, modulo }, i (immagine?.src ?? src)}
+		{#each diapositive as { immagine, video: src, copertura, modulo }, i (immagine?.src ?? src)}
 			<div
 				class="diapositiva"
 				class:schermata={modulo === 'data'}
@@ -98,7 +98,7 @@
 						/>
 					</button>
 				{:else}
-					<Video {src} {copertura} {sfondo} {titolo} />
+					<Video {src} {copertura} {titolo} />
 				{/if}
 			</div>
 		{/each}
