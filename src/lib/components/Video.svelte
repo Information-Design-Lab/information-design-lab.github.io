@@ -1,80 +1,58 @@
 <script>
 	/**
-	 * A video behind a still picture. It loads only when it is played, full screen;
-	 * leaving the full screen brings the picture back, and playing goes on from there.
+	 * A still picture that opens the project's video larger, over the page. The video
+	 * loads only when it is played; closing pauses it, and playing goes on from there.
 	 */
-	import { tick } from 'svelte';
+	import Finestra from './Finestra.svelte';
 	import Immagine from './Immagine.svelte';
 
 	const { src, titolo, copertura = null } = $props();
 
+	let finestra;
 	let video;
-	let pulsante = $state(null);
-	let avviato = $state(false);
+	let rapporto = $state(16 / 9);
 
 	function avvia() {
-		avviato = true;
+		finestra.apri();
 		video.play().catch(() => {});
-		// iPhones have no full screen for elements: without `playsinline`, playing a video
-		// opens their own player. Where the full screen is refused, it plays in its place.
-		try {
-			(video.requestFullscreen ?? video.webkitRequestFullscreen)?.call(video)?.catch(() => {});
-		} catch {
-			// Refused.
-		}
 		video.focus({ preventScroll: true });
 	}
-
-	async function torna() {
-		if ((document.fullscreenElement ?? document.webkitFullscreenElement) === video) return;
-		video.pause();
-		avviato = false;
-		await tick();
-		pulsante?.focus({ preventScroll: true });
+	function misura() {
+		if (video.videoWidth) rapporto = video.videoWidth / video.videoHeight;
 	}
-
-	$effect(() => {
-		const eventi = ['fullscreenchange', 'webkitfullscreenchange', 'webkitendfullscreen'];
-		for (const e of eventi) video.addEventListener(e, torna);
-		// In a strip of images, a video that plays in its place stops when it is scrolled away.
-		const vista = new IntersectionObserver(
-			([e]) => {
-				if (!e.isIntersecting && !document.fullscreenElement) video.pause();
-			},
-			{ root: video.closest('.striscia'), threshold: 0.2 }
-		);
-		vista.observe(video);
-		return () => {
-			for (const e of eventi) video.removeEventListener(e, torna);
-			vista.disconnect();
-		};
-	});
 </script>
 
 <div class="cornice">
-	<!-- svelte-ignore a11y_media_has_caption -->
-	<video
-		bind:this={video}
-		{src}
-		preload="none"
-		controls={avviato}
-		tabindex={avviato ? 0 : -1}
-		aria-label="Video del progetto {titolo}"
-	></video>
-	{#if !avviato}
-		<button type="button" bind:this={pulsante} onclick={avvia}>
-			{#if copertura}
-				<Immagine immagine={copertura} alt="" sizes="(max-width: 1000px) 90vw, 75vw" eager />
-			{/if}
-			<span class="etichetta">
-				<svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"
-					><path d="M3 1.5v13l11-6.500z" /></svg
-				>
-				Guarda il video
-			</span>
-		</button>
-	{/if}
+	<button type="button" onclick={avvia}>
+		{#if copertura}
+			<Immagine immagine={copertura} alt="" sizes="(max-width: 1000px) 90vw, 75vw" eager />
+		{/if}
+		<span class="etichetta">
+			<svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"
+				><path d="M3 1.5v13l11-6.500z" /></svg
+			>
+			Guarda il video
+		</span>
+	</button>
 </div>
+
+<Finestra bind:this={finestra} titolo="Video del progetto {titolo}" onchiudi={() => video.pause()}>
+	{#snippet barra()}<span>{titolo}</span>{/snippet}
+	<div class="schermo">
+		<!-- With `playsinline` iPhones play it here, not in their own player. -->
+		<!-- svelte-ignore a11y_media_has_caption -->
+		<video
+			bind:this={video}
+			{src}
+			style:--r={rapporto}
+			preload="none"
+			controls
+			playsinline
+			onloadedmetadata={misura}
+			aria-label="Video del progetto {titolo}"
+		></video>
+	</div>
+</Finestra>
 
 <style>
 	.cornice {
@@ -85,11 +63,20 @@
 		background: var(--barra);
 		aspect-ratio: 16 / 9;
 	}
+	.schermo {
+		display: grid;
+		flex: 1;
+		place-items: center;
+		min-height: 0;
+		padding: 0 var(--margine) var(--margine);
+	}
+	/* As large as the window allows, below the bar, in the video's own proportions. */
 	video {
 		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: contain;
+		width: min(100%, calc((100dvh - 64px - 2 * var(--margine)) * var(--r)));
+		aspect-ratio: var(--r);
+		border-radius: calc(var(--raggio) / 2.5);
+		background: var(--barra);
 	}
 	button {
 		position: absolute;

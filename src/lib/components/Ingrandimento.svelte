@@ -1,8 +1,10 @@
 <script>
-	// Full screen view of a project's images. The strip scrolls natively, so it
+	// The larger view of a project's images. The strip scrolls natively, so it
 	// can be swiped on a phone and moved with the arrow keys or buttons elsewhere.
+	import Finestra from './Finestra.svelte';
+
 	const { immagini } = $props();
-	let dialogo;
+	let finestra;
 	let striscia;
 	let indice = $state(0);
 	let aperto = $state(false);
@@ -13,7 +15,7 @@
 	export function apri(immagine) {
 		aperto = true;
 		indice = Math.max(0, immagini.indexOf(immagine));
-		dialogo.showModal();
+		finestra.apri();
 		requestAnimationFrame(() => vai(indice, 'instant'));
 	}
 
@@ -30,23 +32,24 @@
 	}
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<dialog
-	bind:this={dialogo}
-	aria-label="Immagini del progetto"
+<Finestra
+	bind:this={finestra}
+	titolo="Immagini del progetto"
 	onkeydown={tasti}
-	onclose={() => (aperto = false)}
+	onchiudi={() => (aperto = false)}
 >
-	<div class="barra">
+	{#snippet barra()}
 		<span aria-live="polite">{indice + 1} di {immagini.length}</span>
-		<div>
-			<button type="button" onclick={() => passo(-1)} disabled={indice === 0}>Precedente</button>
-			<button type="button" onclick={() => passo(1)} disabled={indice === immagini.length - 1}
-				>Successiva</button
-			>
-			<button type="button" onclick={() => dialogo.close()}>Chiudi</button>
-		</div>
-	</div>
+		<button type="button" class="pillola" onclick={() => passo(-1)} disabled={indice === 0}
+			>Precedente</button
+		>
+		<button
+			type="button"
+			class="pillola"
+			onclick={() => passo(1)}
+			disabled={indice === immagini.length - 1}>Successiva</button
+		>
+	{/snippet}
 	<div
 		class="striscia"
 		bind:this={striscia}
@@ -55,60 +58,21 @@
 		{#if aperto}
 			{#each immagini as img}
 				<div class="foto">
-					<img src={img.src} srcset={img.srcset} sizes="100vw" alt={img.alt} loading="lazy" />
+					<img
+						src={img.src}
+						srcset={img.srcset}
+						sizes="100vw"
+						alt={img.alt}
+						loading="lazy"
+						style:--r={img.w / img.h}
+					/>
 				</div>
 			{/each}
 		{/if}
 	</div>
-</dialog>
-
-<svelte:head>
-	{#if aperto}
-		{@html '<style>html{overflow:hidden}</style>'}
-	{/if}
-</svelte:head>
+</Finestra>
 
 <style>
-	dialog {
-		width: 100vw;
-		height: 100dvh;
-		max-width: none;
-		max-height: none;
-		margin: 0;
-		padding: 0;
-		border: 0;
-		background: var(--sfondo);
-		color: var(--testo);
-	}
-	dialog[open] {
-		display: flex;
-		flex-direction: column;
-	}
-	.barra {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		padding: var(--margine) var(--margine) var(--margine) 28px;
-	}
-	.barra div {
-		display: flex;
-		gap: 8px;
-	}
-	button {
-		min-height: 44px;
-		padding: 0 16px;
-		border: 0;
-		border-radius: 99px;
-		background: var(--barra);
-		color: var(--testo);
-	}
-	button:hover:not(:disabled) {
-		background: var(--barra-attiva);
-	}
-	button:disabled {
-		opacity: 0.4;
-	}
 	.striscia {
 		display: flex;
 		flex: 1;
@@ -118,23 +82,20 @@
 		scrollbar-width: none;
 	}
 	.foto {
+		display: grid;
 		flex: 0 0 100%;
+		place-items: center;
+		container-type: size;
 		padding: 0 24px 24px;
 		scroll-snap-align: start;
 		scroll-snap-stop: always;
 	}
+	/* Only as large as the picture shows, so that a click beside it closes the window. */
 	img {
-		width: 100%;
-		height: 100%;
-		object-fit: contain;
+		width: min(100cqw, calc(100cqh * var(--r)));
+		aspect-ratio: var(--r);
 	}
 	@media (max-width: 640px) {
-		.barra {
-			padding-left: 16px;
-		}
-		.barra button {
-			padding: 0 12px;
-		}
 		.foto {
 			padding: 0 0 16px;
 		}
