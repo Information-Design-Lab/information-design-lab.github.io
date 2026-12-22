@@ -104,7 +104,10 @@
 						<ul>
 							{#each progetto.moduli as modulo}
 								{@const docente = docenteDi(modulo, corso.anno)}
-								<li>{NOMI_MODULI[modulo]}{docente ? ` (${docente})` : ''}</li>
+								<li>
+									{NOMI_MODULI[modulo]}
+									{#if docente}<div class="spento">Docente: {docente}</div>{/if}
+								</li>
 							{/each}
 						</ul>
 					</Voce>
@@ -168,6 +171,10 @@
 	.dati {
 		display: grid;
 		gap: var(--spazio);
+	}
+	/* Two modules, each with its teacher. */
+	li:has(.spento) + li {
+		margin-top: 0.5em;
 	}
 	.collegamento {
 		max-width: 220px;
