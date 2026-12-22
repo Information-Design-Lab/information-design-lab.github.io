@@ -61,6 +61,13 @@
 		padding: 0 var(--lato);
 		font-size: var(--corpo-grande);
 	}
+	/* On phones it starts where the pictures do. */
+	@media (max-width: 640px) {
+		.breve {
+			padding: 0;
+			font-size: 15px;
+		}
+	}
 	.selezione {
 		margin: clamp(32px, 11vh, 110px) 0 var(--spazio);
 	}

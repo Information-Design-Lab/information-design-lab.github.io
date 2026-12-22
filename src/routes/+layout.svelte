@@ -15,7 +15,16 @@
 		meta.descrizione ||
 			"Il laboratorio di Information Design è un corso del Master in Interaction Design dell'Università di San Marino che ha l'obiettivo di introdurre gli studenti ai concetti teorici e pratici relativi alla visualizzazione dei dati e delle informazioni."
 	);
+
+	// Browsers can show the focus border after a touch, when a window opens or closes.
+	// It is only useful with a keyboard.
+	const tocco = (si) => document.documentElement.classList.toggle('tocco', si);
 </script>
+
+<svelte:window
+	onpointerdown={(e) => tocco(e.pointerType === 'touch')}
+	onkeydown={() => tocco(false)}
+/>
 
 <svelte:head>
 	<title>{titolo}</title>

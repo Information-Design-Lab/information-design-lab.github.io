@@ -109,6 +109,10 @@ p {
     outline-offset: 2px;
 }
 
+.tocco :focus-visible:not(input) {
+    outline: none;
+}
+
 /* Everything sits on the same four columns, two on small screens. */
 .griglia {
     display: grid;

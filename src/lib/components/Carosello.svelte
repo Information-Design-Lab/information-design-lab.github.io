@@ -82,6 +82,7 @@
 				class="diapositiva"
 				class:schermata={modulo === 'data'}
 				style:--r={immagine ? immagine.w / immagine.h : 16 / 9}
+				style:--r-telefono={copertura ? copertura.w / copertura.h : null}
 			>
 				{#if immagine}
 					<button
@@ -161,7 +162,7 @@
 		display: flex;
 		gap: var(--spazio);
 		height: var(--alta);
-		overflow-x: auto;
+		overflow: auto hidden;
 		overscroll-behavior-x: contain;
 		scroll-snap-type: x mandatory;
 		scroll-padding-inline: var(--margine);
@@ -197,6 +198,7 @@
 		border-radius: var(--raggio-foto);
 		background: none;
 		cursor: zoom-in;
+		-webkit-tap-highlight-color: transparent;
 	}
 	.diapositiva > button:focus-visible {
 		outline-offset: -4px;
@@ -235,8 +237,18 @@
 	}
 	@media (max-width: 1000px) {
 		section {
-			--alta: clamp(180px, 60vw, calc(100dvh - 240px));
+			/* Square pictures show whole. `svh` doesn't change while a phone's bars hide. */
+			--alta: clamp(180px, 88vw, calc(100svh - 240px));
 			--larga: 88vw;
+		}
+		/* As high as its highest picture: when all are wide, there is no empty space. */
+		.striscia {
+			align-items: center;
+			height: auto;
+		}
+		/* A video's cover is as high as the picture it shows. */
+		.schermata {
+			aspect-ratio: var(--r-telefono, var(--r));
 		}
 	}
 	@media (max-width: 640px) {
