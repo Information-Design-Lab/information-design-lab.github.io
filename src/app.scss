@@ -1,157 +1,193 @@
-/* 1. Include functions first (so you can manipulate colors, SVGs, calc, etc) */
-@import 'bootstrap/scss/functions';
-/* 2. Include any default variable overrides here */
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 
-/* 1. Include functions first (so you can manipulate colors, SVGs, calc, etc) */
+/* Of Bootstrap only the base styles and the .visually-hidden helper are used. */
 @import 'bootstrap/scss/functions';
-/* 2. Include any default variable overrides here */
-
-// colors
-$body-bg: #000000;
-$body-color: #FFFFFF;
-$primary: #FFFFFF;
-$light: #666666;
-$secondary: #939393;
-$grid-gutter-width: 1.87rem;
-$container-padding-x: 3rem;
-
-
-// fonts
-$font-family-sans-serif: 'Inter',
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    'Helvetica Neue',
-    'Noto Sans',
-    'Liberation Sans',
-    Arial,
-    sans-serif,
-    'Apple Color Emoji',
-    'Segoe UI Emoji',
-    'Segoe UI Symbol',
-    'Noto Color Emoji';
-
-$font-family-base: $font-family-sans-serif;
-
-/* 3. Include remainder of required Bootstrap stylesheets (including any separate color mode stylesheets) */
+$font-family-sans-serif: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$body-bg: #161412;
+$body-color: #ece7e1;
 @import 'bootstrap/scss/variables';
 @import 'bootstrap/scss/variables-dark';
-/* 4. Include any default map overrides here */
-
-/* 5. Include remainder of required parts */
 @import 'bootstrap/scss/maps';
 @import 'bootstrap/scss/mixins';
 @import 'bootstrap/scss/root';
-/* 6. Optionally include any other parts as needed */
-@import 'bootstrap/scss/utilities';
 @import 'bootstrap/scss/reboot';
-@import 'bootstrap/scss/type';
-@import 'bootstrap/scss/buttons';
-@import 'bootstrap/scss/containers';
-@import 'bootstrap/scss/grid';
-@import 'bootstrap/scss/images';
-@import 'bootstrap/scss/navbar';
-@import 'bootstrap/scss/nav';
-@import 'bootstrap/scss/badge';
-@import 'bootstrap/scss/forms';
-@import 'bootstrap/scss/helpers';
+@import 'bootstrap/scss/helpers/visually-hidden';
+
+:root {
+    /* One warm, dark palette for the whole site. */
+    --sfondo: #161412;
+    --barra: #25211e;
+    --barra-attiva: #37322d;
+    --testo: #ece7e1;
+    --spento: #a59c93;
+    --riga: rgba(236, 231, 225, 0.14);
+
+    --margine: 10px;
+    --spazio: 10px;
+    --altezza: 32px;
+    /* What the sticky bar at the top takes, with the space around it. */
+    --testata: calc(var(--altezza) + var(--margine) * 2);
+    --raggio: clamp(28px, 5.3vw, 80px);
+    --raggio-pannello: 18px;
+    --lato: 18px;
+}
+
+@media (max-width: 1000px) {
+    :root {
+        --altezza: 44px;
+        --lato: 16px;
+    }
+}
+
+@media (max-width: 1000px) {
+    :root {
+        /* The bar is on two rows. */
+        --testata: calc(var(--altezza) * 2 + var(--margine) * 2 + var(--spazio));
+    }
+}
+
+html {
+    background: var(--sfondo);
+    scrollbar-color: var(--barra-attiva) var(--sfondo);
+}
 
 body {
-    /* Support for all WebKit browsers. */
+    font-size: 13px;
+    line-height: 1.45;
+    letter-spacing: 0.01em;
     -webkit-font-smoothing: antialiased;
-    /* Support for Safari and Chrome. */
-    text-rendering: optimizeLegibility;
-    /* Support for Firefox. */
     -moz-osx-font-smoothing: grayscale;
-}
-
-@import 'bootstrap/scss/utilities/api';
-@import 'bootstrap-icons/font/bootstrap-icons.css';
-
-.bg-blur {
-    background-color: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(10px);
-}
-
-body {
     overflow-x: hidden;
 }
 
-h1 {
-    font-size: 3rem;
-}
-
-* {
-    line-height: 120%;
-}
-
-@media only screen and (max-width: 600px) {
-    .fs-1 {
-        font-size: calc(1rem + 1.5vw) !important;
-    }
-
-  }
-
-:root {
-    --margine: 24px;
-}
-
-a:focus-visible,
-button:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 4px;
-}
-
-/* Shared by the course and project pages */
-.pagina {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-}
-
-.titolone {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
     margin: 0;
-    max-width: 100%;
-    font-size: clamp(40px, 7.6vw, 112px);
+    font-size: inherit;
     font-weight: 400;
-    line-height: 0.95;
-    letter-spacing: -0.045em;
-    text-transform: uppercase;
-    text-wrap: balance;
+    line-height: inherit;
+}
+
+a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+a:hover {
+    color: var(--spento);
+}
+
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+p {
+    margin: 0 0 0.9em;
+    text-wrap: pretty;
     overflow-wrap: break-word;
 
-    &.lungo {
-        font-size: clamp(36px, 5.4vw, 80px);
+    &:last-child {
+        margin-bottom: 0;
     }
 }
 
-.colonne {
+:focus-visible {
+    outline: 2px solid var(--testo);
+    outline-offset: 2px;
+}
+
+/* Everything sits on the same four columns, two on small screens. */
+.griglia {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--spazio);
+}
+
+.mezza {
+    grid-column: span 2;
+}
+
+.pillola {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    width: 100%;
+    min-height: var(--altezza);
+    padding: 6px var(--lato);
+    border: 0;
+    border-radius: calc(var(--altezza) / 2);
+    background: var(--barra);
+    color: var(--testo);
+    text-align: left;
+    text-decoration: none;
+    transition: background-color 0.15s;
+}
+
+a.pillola:hover,
+button.pillola:hover {
+    background: var(--barra-attiva);
+    color: var(--testo);
+}
+
+.pillola.chiara,
+.pillola.chiara:hover {
+    background: var(--testo);
+    color: var(--sfondo);
+}
+
+.pannello {
+    padding: 0 var(--lato) var(--lato);
+    border-radius: var(--raggio-pannello);
+    background: var(--barra);
+}
+
+.spento {
+    color: var(--spento);
+}
+
+/* The empty space between the bar at the top and the content. */
+.respiro {
+    padding-top: clamp(32px, 11vh, 110px);
+}
+
+/* A page with its information on the left, in place while the images scroll. */
+.affiancata {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px 24px;
+    gap: var(--spazio);
     align-items: start;
 }
 
-@media (max-width: 900px) {
-    .colonne {
-        grid-template-columns: minmax(0, 1fr);
-    }
+.informazioni {
+    position: sticky;
+    top: var(--testata);
+    display: grid;
+    gap: var(--spazio);
+    max-height: calc(100dvh - var(--testata) - var(--margine));
+    overflow-y: auto;
+    scrollbar-width: thin;
+    border-radius: var(--raggio-pannello);
 }
 
-@media (max-width: 640px) {
-    :root {
-        --margine: 16px;
+@media (max-width: 1000px) {
+    .griglia {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .container-fluid {
-        --bs-gutter-x: 2rem;
+    .affiancata {
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .titolone:not(.lungo) {
-        font-size: clamp(40px, 12vw, 52px);
+    .informazioni {
+        position: static;
+        max-height: none;
     }
 }

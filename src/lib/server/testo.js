@@ -28,18 +28,8 @@ export const daStringa = (testo) =>
 			children: [{ _type: 'span', _key: `s${i}`, marks: [], text }]
 		}));
 
-/** Separates the thanks and the module's credit line from the main text. */
-export function separa(blocks) {
-	const out = { testo: [], grazie: [], crediti: [] };
-	for (const block of blocks ?? []) {
-		const t = testoDi(block).trim();
-		if (!t) continue;
-		if (/^si ringrazia/i.test(t)) out.grazie.push(block);
-		else if (/^modulo coordinato/i.test(t)) out.crediti.push(block);
-		else out.testo.push(block);
-	}
-	return out;
-}
+/** Leaves out the empty paragraphs. */
+export const pieni = (blocks) => (blocks ?? []).filter((b) => testoDi(b).trim());
 
 /** First paragraph as opening text. If it is very long, only its first sentence. */
 export function conApertura(blocks) {

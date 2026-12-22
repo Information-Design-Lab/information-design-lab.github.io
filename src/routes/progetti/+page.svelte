@@ -1,8 +1,6 @@
 <script>
 	import { afterNavigate, replaceState } from '$app/navigation';
-	import { stileCorso } from '$lib/colore';
 	import { CHIAVI_MODULI, NOMI_MODULI } from '$lib/moduli';
-	import Crediti from '$lib/components/Crediti.svelte';
 	import Filtro from '$lib/components/Filtro.svelte';
 	import SchedaProgetto from '$lib/components/SchedaProgetto.svelte';
 
@@ -26,8 +24,7 @@
 		data.corsi.map((c) => ({
 			id: c.slug,
 			testo: c.titolo,
-			quanti: conta(modulo, c.slug),
-			stile: stileCorso(c.colore)
+			quanti: conta(modulo, c.slug)
 		}))
 	);
 
@@ -49,9 +46,9 @@
 	}
 </script>
 
-<div class="pagina" style={stileCorso('#ffffff')}>
-	<main>
-		<h1 class="titolone">Progetti</h1>
+<main class="respiro">
+	<div class="griglia testata">
+		<h1 class="pillola">Progetti <span class="spento">{visibili.length}</span></h1>
 		<div class="filtri">
 			<Filtro
 				nome="modulo"
@@ -68,46 +65,30 @@
 				scegli={(id) => filtra({ corso: id })}
 			/>
 		</div>
-		<div class="griglia">
-			{#each visibili as progetto (progetto.percorso)}
-				<SchedaProgetto {progetto} livello="h2" />
-			{/each}
-		</div>
-	</main>
-
-	<Crediti testo={data.crediti} />
-</div>
+	</div>
+	<div class="griglia">
+		{#each visibili as progetto, i (progetto.percorso)}
+			<SchedaProgetto {progetto} livello="h2" eager={i < 4} />
+		{/each}
+	</div>
+</main>
 
 <style>
-	main {
-		padding: 40px var(--margine) 72px;
+	.testata {
+		align-items: start;
+		margin-bottom: 32px;
 	}
 	.filtri {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-		margin: 40px 0 48px;
-	}
-	/* The two rows of buttons start at the same point. */
-	.filtri :global(.nome) {
-		min-width: 56px;
-	}
-	.griglia {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
-		gap: 48px 24px;
+		grid-column: span 3;
+		gap: 8px;
 	}
-	@media (max-width: 640px) {
-		main {
-			padding-top: 24px;
-			padding-bottom: 48px;
+	@media (max-width: 1000px) {
+		.testata > * {
+			grid-column: 1 / -1;
 		}
 		.filtri {
 			gap: 16px;
-			margin: 24px 0 32px;
-		}
-		.griglia {
-			row-gap: 24px;
 		}
 	}
 </style>

@@ -2,7 +2,7 @@ import { dev } from '$app/environment';
 import { client, urlFor, getVideoUrl } from '$lib/sanityClient';
 import { getContenuti } from '$lib/sanityQueries';
 import { CHIAVI_MODULI } from '$lib/moduli';
-import { conApertura, daStringa, separa, slugify, testoDi } from './testo';
+import { daStringa, pieni, slugify, testoDi } from './testo';
 
 const LARGHEZZE = [400, 800, 1200, 1600, 2400];
 // Projects whose usual cover is a logo, an empty screen or a work in progress:
@@ -26,6 +26,7 @@ function preparaImmagine(immagine, alt) {
 	const misure = [...LARGHEZZE.filter((n) => n < w), Math.min(w, 2400)];
 	return {
 		src: url(Math.min(w, 1200)),
+		piccola: url(240),
 		srcset: [...new Set(misure)].map((n) => `${url(n)} ${n}w`).join(', '),
 		w,
 		h,
@@ -114,7 +115,7 @@ function assegnaSlug(progetti) {
 function preparaCorso(doc) {
 	const gruppi = doc.gruppi.filter((g) => g.progetti.length > 0);
 	const tipo = tipoGruppi(gruppi);
-	const corso = { titolo: doc.titolo, anno: doc.anno, slug: doc.slug, colore: `#${doc.colore}` };
+	const corso = { titolo: doc.titolo, anno: doc.anno, slug: doc.slug };
 
 	const progetti = gruppi.flatMap((gruppo) => {
 		if (tipo === 'progetto') {
@@ -124,7 +125,7 @@ function preparaCorso(doc) {
 				docs: gruppo.progetti,
 				corso,
 				gruppo,
-				testo: conApertura(separa(gruppo.descrizione).testo)
+				testo: pieni(gruppo.descrizione)
 			});
 		}
 		return gruppo.progetti.map((d) =>
@@ -135,7 +136,7 @@ function preparaCorso(doc) {
 				corso,
 				gruppo,
 				archivio: tipo === 'archivio',
-				testo: conApertura(daStringa(d.descrizione))
+				testo: daStringa(d.descrizione)
 			})
 		);
 	});
@@ -143,28 +144,19 @@ function preparaCorso(doc) {
 
 	progetti.sort((a, b) => perNome(a.titolo, b.titolo));
 
-	const { testo, grazie } = separa(doc.descrizione);
-	const giaRingraziati = grazie.map(testoDi);
-	const note = gruppi.map((g) => {
-		const parti = separa(g.descrizione);
-		return {
-			id: g._id,
-			slug: g.slug,
-			nome: g.nome,
-			modulo: tipo === 'modulo' ? g.progetti[0].modulo : null,
-			testo: parti.testo,
-			crediti: parti.crediti,
-			// The course page already shows the course's own thanks.
-			grazie: parti.grazie.filter((b) => !giaRingraziati.includes(testoDi(b)))
-		};
-	});
+	const note = gruppi.map((g) => ({
+		id: g._id,
+		slug: g.slug,
+		nome: g.nome,
+		modulo: tipo === 'modulo' ? g.progetti[0].modulo : null,
+		testo: pieni(g.descrizione)
+	}));
 
 	const studenti = new Map(gruppi.flatMap((g) => g.studenti ?? []).map((s) => [s._id, s]));
 	return {
 		...corso,
 		tipo,
-		descrizione: conApertura(testo),
-		grazie,
+		descrizione: pieni(doc.descrizione),
 		note,
 		studenti: [...studenti.values()].sort((a, b) => perNome(a.cognome, b.cognome)).map(persona),
 		progetti

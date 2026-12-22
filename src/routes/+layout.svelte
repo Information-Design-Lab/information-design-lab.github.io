@@ -1,9 +1,10 @@
 <script>
 	import '../app.scss';
 	import { page } from '$app/stores';
+	import Footer from '$lib/components/Footer.svelte';
 	import Header from '$lib/components/Header.svelte';
 
-	const { children } = $props();
+	const { children, data } = $props();
 
 	const SITO = 'https://information-design-lab.github.io';
 	const meta = $derived($page.data.meta ?? {});
@@ -26,10 +27,20 @@
 	<meta property="og:description" content={descrizione} />
 </svelte:head>
 
-<div
-	style="min-height: 100vh;"
-	class="container-fluid p-0 p-sm-0 d-flex flex-column justify-content-between"
->
-	<Header />
+<div class="sito">
+	<Header corsi={data.menu} laboratorio={data.laboratorio} />
 	{@render children()}
+	<Footer info={data.laboratorio.info} crediti={data.crediti} />
 </div>
+
+<style>
+	.sito {
+		display: flex;
+		flex-direction: column;
+		min-height: 100dvh;
+	}
+	.sito > :global(main) {
+		flex: 1;
+		padding-inline: var(--margine);
+	}
+</style>

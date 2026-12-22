@@ -1,13 +1,11 @@
 <script>
 	import { base } from '$app/paths';
-	import { stileCorso } from '$lib/colore';
-	import { NOMI_MODULI } from '$lib/moduli';
-	import Etichetta from '$lib/components/Etichetta.svelte';
-	import Immagine from '$lib/components/Immagine.svelte';
+	import { PortableText } from '@portabletext/svelte';
+	import { CHIAVI_MODULI, NOMI_MODULI } from '$lib/moduli';
+	import Foto from '$lib/components/Foto.svelte';
 	import Ingrandimento from '$lib/components/Ingrandimento.svelte';
-	import NotaContesto from '$lib/components/NotaContesto.svelte';
-	import Prosa from '$lib/components/Prosa.svelte';
 	import Video from '$lib/components/Video.svelte';
+	import Voce from '$lib/components/Voce.svelte';
 
 	const { data } = $props();
 	const progetto = $derived(data.progetto);
@@ -43,460 +41,226 @@
 	let video = $state(null);
 </script>
 
-{#snippet foto(immagine, sizes, eager = false)}
+{#snippet foto(immagine, sizes, rapporto, intera, eager = false)}
 	<button
 		type="button"
-		class="foto"
+		class="ingrandisci"
 		aria-label="Ingrandisci: {immagine.alt}"
 		onclick={() => ingrandimento.apri(immagine)}
 	>
-		<Immagine {immagine} {sizes} {eager} />
+		<Foto {immagine} {sizes} {rapporto} {intera} {eager} etichetta="Ingrandisci" />
 	</button>
 {/snippet}
 
 {#snippet collegamento(link)}
 	{#if link}
-		<a class="pulsante" href={link.url} target="_blank" rel="noopener">{link.etichetta}</a>
+		<a class="pillola chiara" href={link.url} target="_blank" rel="noopener">
+			{link.etichetta}
+			<svg
+				aria-hidden="true"
+				width="10"
+				height="10"
+				viewBox="0 0 10 10"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.5"><path d="M1 9 9 1M2.500 1H9v6.500" /></svg
+			>
+		</a>
 	{/if}
 {/snippet}
 
 {#snippet materiali(parte)}
 	{@const copertura = coperturaVideo(parte)}
 	{@const immagini = galleria(parte).filter((i) => i !== copertura)}
+	{@const schermate = parte.modulo === 'data'}
 	{#if immagini.length}
-		<div
-			class="galleria"
-			class:tre={immagini.length === 3 && parte.modulo === 'experience'}
-			class:prima={immagini.length === 3 && parte.modulo === 'data'}
-			class:quattro={immagini.length === 4}
-			class:schermate={parte.modulo === 'data'}
-		>
-			{#each immagini as immagine (immagine.src)}
-				{@render foto(immagine, '(max-width: 640px) 100vw, 50vw')}
+		<div class="galleria" class:dispari={immagini.length % 2}>
+			{#each immagini as immagine, i (immagine.src)}
+				{@const larga = i === 0 && immagini.length % 2 === 1}
+				{@render foto(
+					immagine,
+					larga ? '(max-width: 1000px) 100vw, 50vw' : '(max-width: 1000px) 75vw, 38vw',
+					larga ? '3 / 2' : '1',
+					schermate
+				)}
 			{/each}
 		</div>
 	{/if}
 	{#if parte.video}
 		{#key parte.video}
-			<div class="video">
-				<Video
-					bind:this={video}
-					src={parte.video}
-					{copertura}
-					sfondo={apertura[0]}
-					titolo={progetto.titolo}
-				/>
-			</div>
+			<Video
+				bind:this={video}
+				src={parte.video}
+				{copertura}
+				sfondo={apertura[0]}
+				titolo={progetto.titolo}
+			/>
 		{/key}
 	{/if}
 {/snippet}
 
-<div class="pagina" style={stileCorso(corso.colore)}>
-	<main>
-		<section class="testata">
-			<a class="indietro" href="{base}/corsi/{corso.slug}">
-				<svg
-					aria-hidden="true"
-					width="18"
-					height="18"
-					viewBox="0 0 18 18"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.75"><path d="M8 3 2 9l6 6M2 9h14" /></svg
-				>
-				{corso.titolo}
-				{corso.anno}
-			</a>
-			<div class="riga">
-				<div class="titolo">
-					<h1 class="titolone" class:lungo={progetto.titolo.length > 21}>{progetto.titolo}</h1>
-					{#each progetto.moduli as modulo}
-						<Etichetta testo={NOMI_MODULI[modulo]} />
-					{/each}
-					{#if progetto.archivio}
-						<Etichetta testo={progetto.archivio.nome} neutra />
-					{/if}
-				</div>
-				{#if digitale && parti[0].link}
-					<a class="azione" href={parti[0].link.url} target="_blank" rel="noopener">
-						{parti[0].link.etichetta}
-						<svg
-							aria-hidden="true"
-							width="16"
-							height="16"
-							viewBox="0 0 16 16"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"><path d="M3 13 13 3M5 3h8v8" /></svg
-						>
-					</a>
+<main class="respiro">
+	<div class="affiancata">
+		<div class="informazioni">
+			<div class="titolo">
+				<h1 class="pillola">{progetto.titolo}</h1>
+				<a class="pillola" href="{base}/corsi/{corso.slug}">
+					{corso.titolo}
+					<svg aria-hidden="true" width="7" height="10" viewBox="0 0 7 10" fill="currentColor"
+						><path d="M7 0v10L0 5z" /></svg
+					>
+				</a>
+			</div>
+			{#if !inParti}
+				{#if parti[0].link}
+					{@render collegamento(parti[0].link)}
 				{:else if digitale && parti[0].video}
-					<button type="button" class="azione" onclick={() => video.avvia()}>
+					<button type="button" class="pillola chiara" onclick={() => video.avvia()}>
 						Guarda il video
-						<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"
-							><path d="M3 1.5v13l11-6.500z" /></svg
+						<svg aria-hidden="true" width="10" height="10" viewBox="0 0 16 16" fill="currentColor"
+							><path d="M3 1.500v13l11-6.500z" /></svg
 						>
 					</button>
 				{/if}
+			{/if}
+			<div class="pannello">
+				{#if progetto.studenti.length}
+					<Voce titolo={progetto.studenti.length > 1 ? 'Studenti' : 'Studente'}>
+						<ul>
+							{#each progetto.studenti as studente}<li>{studente}</li>{/each}
+						</ul>
+					</Voce>
+				{/if}
+				<Voce titolo="Corso">
+					<a href="{base}/corsi/{corso.slug}">{corso.titolo}</a>, {corso.anno}
+				</Voce>
+				<Voce titolo={progetto.moduli.length > 1 ? 'Moduli' : 'Modulo'}>
+					{progetto.moduli.map((m) => NOMI_MODULI[m]).join(', ')}
+				</Voce>
+				{#if progetto.tipologia}<Voce titolo="Tipologia">{progetto.tipologia}</Voce>{/if}
+				<Voce titolo="Descrizione">
+					<PortableText value={progetto.testo} />
+				</Voce>
+				{#if inParti}
+					{#each parti as parte (parte.modulo)}
+						<Voce titolo={NOMI_MODULI[parte.modulo]}>
+							<PortableText value={parte.descrizione} />
+							{#if parte.link}
+								<div class="collegamento">{@render collegamento(parte.link)}</div>
+							{/if}
+						</Voce>
+					{/each}
+				{/if}
+				{#if data.nota}
+					{@const nota = data.nota}
+					<Voce titolo={nota.modulo ? 'Il modulo' : 'L’archivio'}>
+						<!-- What a visitor needs to know about the module or the archive behind the project. -->
+						<details>
+							<summary>{nota.modulo ? NOMI_MODULI[nota.modulo] : nota.nome}</summary>
+							<PortableText value={nota.testo} />
+							<p>
+								<a href="{base}/corsi/{corso.slug}#{CHIAVI_MODULI[nota.modulo] ?? nota.slug}">
+									{nota.modulo
+										? 'Tutti i progetti del modulo'
+										: 'Tutti i progetti su questo archivio'}
+								</a>
+							</p>
+						</details>
+					</Voce>
+				{/if}
 			</div>
-		</section>
-
-		<div class="apertura" class:coppia={apertura.length > 1} class:schermate={digitale}>
-			{#each apertura as immagine (immagine.src)}
-				{@render foto(
-					immagine,
-					apertura.length > 1 ? '(max-width: 640px) 100vw, 50vw' : '100vw',
-					true
-				)}
-			{/each}
 		</div>
 
-		<section class="colonne racconto">
-			<div class="scheda">
-				<dl>
-					{#if progetto.studenti.length}
-						<div>
-							<dt>{progetto.studenti.length > 1 ? 'Studenti' : 'Studente'}</dt>
-							{#each progetto.studenti as studente}<dd>{studente}</dd>{/each}
-						</div>
-					{/if}
-					{#if progetto.tipologia}
-						<div>
-							<dt>Tipologia</dt>
-							<dd>{progetto.tipologia}</dd>
-						</div>
-					{/if}
-					<div>
-						<dt>Anno</dt>
-						<dd>{progetto.anno}</dd>
-					</div>
-				</dl>
-				{#if !inParti && !digitale}
-					{@render collegamento(parti[0].link)}
-				{/if}
+		<div class="immagini">
+			<div class="galleria" class:dispari={apertura.length === 1}>
+				{#each apertura as immagine (immagine.src)}
+					{@render foto(
+						immagine,
+						'(max-width: 1000px) 100vw, 50vw',
+						apertura.length > 1 ? '1' : '3 / 2',
+						digitale,
+						true
+					)}
+				{/each}
 			</div>
-			<div>
-				<Prosa {...progetto.testo} />
-				{#if data.nota}
-					<NotaContesto nota={data.nota} {corso} />
-				{/if}
-			</div>
-		</section>
-
-		{#if inParti}
 			{#each parti as parte (parte.modulo)}
-				<section class="parte">
-					<div class="colonne">
-						<div class="scheda">
-							<h2 class="sezione">{NOMI_MODULI[parte.modulo]}</h2>
-							{@render collegamento(parte.link)}
-						</div>
-						<Prosa testo={parte.descrizione} />
-					</div>
-					{@render materiali(parte)}
-				</section>
+				{#if inParti}<h2 class="pillola">{NOMI_MODULI[parte.modulo]}</h2>{/if}
+				{@render materiali(parte)}
 			{/each}
-		{:else}
-			<section class="materiali">{@render materiali(parti[0])}</section>
-		{/if}
-	</main>
+		</div>
+	</div>
 
-	<nav aria-label="Altri progetti del corso">
-		{#each [['Precedente', data.precedente], ['Successivo', data.successivo]] as [nome, vicino]}
-			{#if vicino}
-				<a class="vicino" class:dopo={nome === 'Successivo'} href="{base}{vicino.percorso}">
-					<Immagine immagine={vicino.copertina} alt="" sizes="132px" />
-					<span>
-						<small>{nome}</small>
-						<strong>{vicino.titolo}</strong>
-					</span>
-				</a>
-			{/if}
-		{/each}
+	<nav class="affiancata" aria-label="Altri progetti del corso">
+		{#if data.precedente}
+			<a class="pillola" href="{base}{data.precedente.percorso}">
+				<span class="spento">Precedente</span>
+				<span>{data.precedente.titolo}</span>
+			</a>
+		{/if}
+		{#if data.successivo}
+			<a class="pillola dopo" href="{base}{data.successivo.percorso}">
+				<span class="spento">Successivo</span>
+				<span>{data.successivo.titolo}</span>
+			</a>
+		{/if}
 	</nav>
-</div>
+</main>
 
 <Ingrandimento bind:this={ingrandimento} immagini={tutte} />
 
 <style>
-	.testata {
-		display: flex;
-		flex-direction: column;
-		gap: 28px;
-		padding: 16px var(--margine) 32px;
-	}
-	.indietro {
-		display: inline-flex;
-		align-items: center;
-		align-self: flex-start;
-		gap: 10px;
-		min-height: 44px;
-		color: #fff;
-		font-size: 16px;
-		font-weight: 500;
-		text-decoration: none;
-	}
-	.indietro:hover {
-		color: var(--corso);
-	}
 	.titolo {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		gap: 14px;
-	}
-	.riga {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 24px;
-	}
-	.azione {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 12px;
-		min-height: 56px;
-		padding: 0 28px;
-		border: 0;
-		border-radius: 99px;
-		background: var(--corso);
-		color: var(--corso-testo);
-		font-size: 18px;
-		font-weight: 600;
-		text-decoration: none;
-	}
-	.azione:hover {
-		background: #fff;
-		color: #000;
-	}
-	.foto {
-		display: block;
-		width: 100%;
-		padding: 0;
-		border: 0;
-		background: #161616;
-		cursor: zoom-in;
-	}
-	.foto :global(img) {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-	.apertura > :global(.foto) {
-		aspect-ratio: 2 / 1;
-	}
-	.coppia {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 24px;
-		padding: 0 var(--margine);
+		gap: var(--spazio);
 	}
-	.coppia > :global(.foto) {
-		aspect-ratio: 1;
+	h1 {
+		font-weight: 600;
+		overflow-wrap: anywhere;
 	}
-	/* Screenshots are shown whole, with a thin border around them. */
-	.apertura.schermate:not(.coppia) {
-		padding: 0 var(--margine);
+	svg {
+		flex: none;
 	}
-	.schermate > :global(.foto) {
-		border: 1px solid #4a4a4a;
+	.titolo svg {
+		color: var(--spento);
 	}
-	.apertura.schermate > :global(.foto) {
-		aspect-ratio: auto;
+	.collegamento {
+		max-width: 220px;
+		margin-top: 12px;
 	}
-	.schermate > :global(.foto img) {
-		height: auto;
+	summary {
+		cursor: pointer;
 	}
-	.racconto {
-		padding: 56px var(--margine) 72px;
+	details[open] summary {
+		margin-bottom: 0.9em;
 	}
-	.scheda {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 28px;
-	}
-	dl {
-		display: flex;
-		flex-direction: column;
-		gap: 20px;
-		margin: 0;
-	}
-	dt {
-		margin-bottom: 4px;
-		font-size: 14px;
-		font-weight: 400;
-		color: #ababab;
-	}
-	dd {
-		margin: 0;
-		font-size: 18px;
-		font-weight: 500;
-		line-height: 1.4;
-	}
-	.pulsante {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		padding: 0 20px;
-		border: 1px solid var(--corso);
-		border-radius: 99px;
-		box-shadow:
-			inset 0 0 4px 2px var(--corso),
-			0 0 4px 2px var(--corso);
-		color: #fff;
-		font-size: 16px;
-		font-weight: 500;
-		text-decoration: none;
-		transition: background-color 0.3s;
-	}
-	.pulsante:hover {
-		background: var(--corso);
-		color: var(--corso-testo);
-	}
-	.materiali {
-		padding: 0 var(--margine) 88px;
-	}
-	.materiali:empty {
-		display: none;
-	}
-	.parte {
-		padding: 40px var(--margine) 72px;
-		border-top: 2px solid #fff;
-	}
-	.parte > .colonne {
-		margin-bottom: 40px;
+	.immagini {
+		display: grid;
+		gap: var(--spazio);
 	}
 	.galleria {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 24px;
+		gap: var(--spazio);
 		align-items: start;
 	}
-	.galleria.tre {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-	.galleria.prima > :global(:first-child) {
+	/* With an odd number the first picture takes the whole width. */
+	.dispari > :global(:first-child) {
 		grid-column: 1 / -1;
 	}
-	.galleria.quattro {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-	}
-	.video {
-		margin-top: 24px;
-	}
-	.video:first-child {
-		margin-top: 0;
-	}
-	.sezione {
-		margin: 0;
-		font-size: 44px;
-		font-weight: 400;
-		line-height: 1.05;
-		letter-spacing: -0.03em;
-		text-transform: uppercase;
+	.ingrandisci {
+		display: block;
+		width: 100%;
+		padding: 0;
+		border: 0;
+		border-radius: var(--raggio);
+		background: none;
+		cursor: zoom-in;
 	}
 	nav {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: 24px;
-		padding: 28px var(--margine) 40px;
-		border-top: 1px solid #4a4a4a;
+		margin-top: 48px;
 	}
-	.vicino {
-		display: flex;
-		align-items: center;
-		gap: 16px;
-		max-width: 46%;
-		color: #fff;
-		text-decoration: none;
-	}
-	.vicino.dopo {
-		flex-direction: row-reverse;
-		margin-left: auto;
-		text-align: right;
-	}
-	.vicino :global(img) {
-		flex: none;
-		width: 132px;
-		height: 88px;
-		object-fit: cover;
-	}
-	small {
-		display: block;
-		font-size: 14px;
-		color: #ababab;
-	}
-	strong {
-		font-size: 26px;
-		font-weight: 500;
-	}
-	.vicino:hover strong {
-		color: var(--corso);
-	}
-	@media (max-width: 640px) {
-		.testata {
-			gap: 20px;
-			padding-top: 12px;
-			padding-bottom: 24px;
-		}
-		.azione {
-			width: 100%;
-			min-height: 48px;
-			font-size: 16px;
-		}
-		.apertura:not(.schermate) > :global(.foto) {
-			aspect-ratio: 4 / 3;
-		}
-		.coppia {
-			gap: 12px;
-		}
-		.apertura.coppia > :global(.foto) {
-			aspect-ratio: 1;
-		}
-		.galleria.quattro {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 12px;
-		}
-		.racconto {
-			padding-top: 28px;
-			padding-bottom: 40px;
-		}
-		.galleria,
-		.galleria.tre {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 16px;
-		}
-		.video {
-			margin-top: 16px;
-		}
-		.materiali,
-		.parte {
-			padding-bottom: 48px;
-		}
-		.sezione {
-			font-size: 28px;
-		}
-		nav {
-			flex-direction: column;
-		}
-		.vicino,
-		.vicino.dopo {
-			flex-direction: row;
-			max-width: none;
-			margin-left: 0;
-			text-align: left;
-		}
-		.vicino :global(img) {
-			width: 84px;
-			height: 56px;
-		}
-		strong {
-			font-size: 18px;
-		}
+	.dopo {
+		grid-column: -2;
 	}
 </style>

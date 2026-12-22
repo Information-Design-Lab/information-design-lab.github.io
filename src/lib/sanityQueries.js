@@ -11,7 +11,6 @@ export const getContenuti = () => {
         _id,
         titolo,
         anno,
-        colore,
         "slug": slug.current,
         descrizione,
         "gruppi": *[_type == "gruppo" && corso._ref == ^._id] | order(nome asc){

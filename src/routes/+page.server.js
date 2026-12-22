@@ -1,32 +1,29 @@
 import { caricaCorsi, scheda } from '$lib/server/contenuti';
 import { caricaHome } from '$lib/server/home';
 
-// Digital projects to show in place of the first one, when its cover says little.
-const DIGITALI = ['vapor'];
+// Digital projects to show before the others, where the first covers say little.
+const DIGITALI = ['vapor', 'xyz'];
 
-/** Three projects that show what a course is about: installations and digital ones, mixed. */
+/** Four projects that show what a course is about: installations and digital ones, mixed. */
 function anteprime(progetti) {
 	const fisici = progetti.filter((p) => p.moduli.includes('experience'));
 	const digitali = progetti
 		.filter((p) => !p.moduli.includes('experience'))
 		.sort((a, b) => DIGITALI.includes(b.slug) - DIGITALI.includes(a.slug));
-	const scelti = [fisici[0], digitali[0], fisici[1], ...fisici.slice(2), ...digitali.slice(1)];
-	return scelti.filter((p) => p?.copertina).slice(0, 3);
+	const scelti = progetti.flatMap((_, i) => [fisici[i], digitali[i]]);
+	return scelti.filter((p) => p?.copertina).slice(0, 4);
 }
 
 export async function load() {
-	const [home, corsi] = await Promise.all([caricaHome(), caricaCorsi()]);
+	const [{ breve }, corsi] = await Promise.all([caricaHome(), caricaCorsi()]);
 	return {
-		breve: home.breve,
-		crediti: home.crediti,
+		breve,
 		corsi: corsi.map((c) => ({
 			titolo: c.titolo,
 			anno: c.anno,
 			slug: c.slug,
-			colore: c.colore,
 			progetti: c.progetti.length,
-			studenti: c.studenti.length,
-			anteprime: anteprime(c.progetti).map((p) => scheda(p).copertina)
+			anteprime: anteprime(c.progetti).map(scheda)
 		}))
 	};
 }

@@ -9,7 +9,7 @@ export async function load({ params }) {
 		corso: { ...corso, progetti: corso.progetti.map(scheda) },
 		meta: {
 			titolo: `${corso.titolo} ${corso.anno}`,
-			descrizione: riassunto(corso.descrizione.apertura),
+			descrizione: riassunto(corso.descrizione),
 			immagine: corso.progetti[0]?.copertina?.src
 		}
 	};

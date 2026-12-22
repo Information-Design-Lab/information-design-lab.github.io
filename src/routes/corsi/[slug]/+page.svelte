@@ -1,11 +1,11 @@
 <script>
 	import { afterNavigate, replaceState } from '$app/navigation';
 	import { PortableText } from '@portabletext/svelte';
-	import { stileCorso } from '$lib/colore';
+	import { base } from '$app/paths';
 	import { CHIAVI_MODULI, NOMI_MODULI } from '$lib/moduli';
 	import Filtro from '$lib/components/Filtro.svelte';
-	import Prosa from '$lib/components/Prosa.svelte';
 	import SchedaProgetto from '$lib/components/SchedaProgetto.svelte';
+	import Voce from '$lib/components/Voce.svelte';
 
 	const { data } = $props();
 	const corso = $derived(data.corso);
@@ -52,191 +52,104 @@
 	}
 </script>
 
-<div class="pagina" style={stileCorso(corso.colore)}>
-	<main>
-		<section class="testata">
+<main class="respiro">
+	<div class="affiancata">
+		<div class="informazioni">
 			<div class="titolo">
-				<h1 class="titolone" class:lungo={corso.titolo.length > 21}>{corso.titolo}</h1>
-				<span class="anno">{corso.anno}</span>
+				<h1 class="pillola">{corso.titolo}</h1>
+				<a class="pillola" href="{base}/progetti">
+					Tutti i progetti
+					<svg aria-hidden="true" width="7" height="10" viewBox="0 0 7 10" fill="currentColor"
+						><path d="M7 0v10L0 5z" /></svg
+					>
+				</a>
 			</div>
-			<div class="colonne">
-				<Prosa {...corso.descrizione} />
-				<div>
-					<h2 class="conta">{corso.studenti.length} studenti</h2>
+			<div class="pannello">
+				<Voce titolo="Anno">{corso.anno}</Voce>
+				<Voce titolo="Progetti">{corso.progetti.length}</Voce>
+				<Voce titolo="Descrizione">
+					<PortableText value={corso.descrizione} />
+				</Voce>
+				<Voce titolo="{corso.studenti.length} studenti">
 					<ul class="studenti">
-						{#each corso.studenti as studente}
-							<li>{studente}</li>
-						{/each}
+						{#each corso.studenti as studente}<li>{studente}</li>{/each}
 					</ul>
-				</div>
+				</Voce>
 			</div>
-		</section>
+		</div>
 
-		<section class="progetti">
-			<div class="barra" bind:this={filtri}>
-				<h2 class="sezione">Progetti</h2>
-				{#if perModulo}
-					<div class="filtri">
+		<section class="progetti" aria-label="Progetti">
+			{#if perModulo}
+				<div class="filtri" bind:this={filtri}>
+					<Filtro
+						tutti={nellArchivio.length}
+						opzioni={moduli}
+						scelta={modulo}
+						scegli={(id) => filtra({ modulo: id })}
+					/>
+					{#if archivi.length}
 						<Filtro
-							tutti={nellArchivio.length}
-							opzioni={moduli}
-							scelta={modulo}
-							scegli={(id) => filtra({ modulo: id })}
+							nome="archivio"
+							opzioni={archivi.map((a) => ({ id: a.slug, testo: a.nome }))}
+							scelta={archivio}
+							scegli={(slug) => filtra({ archivio: slug })}
 						/>
-						{#if archivi.length}
-							<Filtro
-								nome="archivio"
-								opzioni={archivi.map((a) => ({ id: a.slug, testo: a.nome }))}
-								scelta={archivio}
-								scegli={(slug) => filtra({ archivio: slug })}
-								neutro
-							/>
-						{/if}
-					</div>
-				{/if}
-			</div>
-
-			{#if nota}
-				<div class="nota">
-					<PortableText value={nota.testo} />
-					<div class="piccolo"><PortableText value={[...nota.crediti, ...nota.grazie]} /></div>
+					{/if}
 				</div>
 			{/if}
-
-			<div class="griglia">
-				{#each visibili as progetto (progetto.percorso)}
-					<SchedaProgetto {progetto} />
+			{#if nota}
+				<div class="pannello">
+					<Voce titolo={nota.modulo ? NOMI_MODULI[nota.modulo] : nota.nome}>
+						<PortableText value={nota.testo} />
+					</Voce>
+				</div>
+			{/if}
+			<div class="schede">
+				{#each visibili as progetto, i (progetto.percorso)}
+					<SchedaProgetto {progetto} livello="h2" eager={i < 4} />
 				{/each}
 			</div>
 		</section>
-	</main>
-
-	{#if corso.grazie.length}
-		<footer class="piccolo"><PortableText value={corso.grazie} /></footer>
-	{/if}
-</div>
+	</div>
+</main>
 
 <style>
-	.testata {
-		display: flex;
-		flex-direction: column;
-		gap: 56px;
-		padding: 40px var(--margine) 64px;
-	}
 	.titolo {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		gap: 20px;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--spazio);
 	}
-	.anno {
+	h1 {
+		font-weight: 600;
+	}
+	svg {
 		flex: none;
-		padding: 6px 12px;
-		border-radius: 99px;
-		background: var(--corso);
-		box-shadow: 0 0 6px 2px var(--corso);
-		color: var(--corso-testo);
-		font-size: 16px;
-		font-weight: 700;
-		line-height: 1;
-	}
-	.conta {
-		margin: 0 0 14px;
-		font-size: 16px;
-		font-weight: 500;
-		color: #ababab;
+		color: var(--spento);
 	}
 	.studenti {
-		margin: 0;
-		padding: 0;
-		list-style: none;
 		columns: 2;
-		column-gap: 24px;
+		column-gap: var(--spazio);
 	}
 	.studenti li {
 		break-inside: avoid;
-		font-size: 18px;
-		font-weight: 500;
-		line-height: 1.6;
 	}
-	.barra {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 24px;
-		scroll-margin-top: 88px;
+	.progetti,
+	.filtri {
+		display: grid;
+		gap: var(--spazio);
 	}
 	.filtri {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 12px 40px;
+		gap: 8px;
+		scroll-margin-top: var(--testata);
 	}
-	.progetti {
-		display: flex;
-		flex-direction: column;
-		gap: 36px;
-		padding: 40px var(--margine) 72px;
-		border-top: 2px solid #fff;
-	}
-	.sezione {
-		margin: 0;
-		font-size: 60px;
-		font-weight: 400;
-		line-height: 1;
-		letter-spacing: -0.03em;
-		text-transform: uppercase;
-	}
-	.nota {
-		max-width: 800px;
-	}
-	.nota :global(p) {
-		margin: 0 0 10px;
-		font-size: 20px;
-		font-weight: 500;
-		line-height: 1.4;
-		text-wrap: pretty;
-	}
-	.piccolo :global(p),
-	.nota .piccolo :global(p) {
-		margin: 0;
-		max-width: 680px;
-		font-size: 15px;
-		font-weight: 400;
-		line-height: 1.45;
-		color: #ababab;
-	}
-	.griglia {
+	.schede {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
-		gap: 48px 24px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--spazio);
 	}
-	footer {
-		padding: 24px var(--margine) 40px;
-		border-top: 1px solid #4a4a4a;
-	}
-	@media (max-width: 640px) {
-		.testata {
-			gap: 28px;
-			padding-top: 24px;
-			padding-bottom: 40px;
-		}
-		.studenti li {
-			font-size: 15px;
-		}
-		.sezione {
-			font-size: 40px;
-		}
-		.nota :global(p) {
-			font-size: 17px;
-		}
+	@media (max-width: 1000px) {
 		.progetti {
-			gap: 24px;
-			padding-top: 28px;
-			padding-bottom: 48px;
-		}
-		.griglia {
-			row-gap: 24px;
+			margin-top: 24px;
 		}
 	}
 </style>

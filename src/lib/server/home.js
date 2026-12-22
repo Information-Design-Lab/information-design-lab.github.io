@@ -1,7 +1,8 @@
+import { dev } from '$app/environment';
 import { client } from '$lib/sanityClient';
 import { getHome } from '$lib/sanityQueries';
 import { NOMI_MODULI } from '$lib/moduli';
-import { conApertura, testoDi } from './testo';
+import { conApertura, pieni, testoDi } from './testo';
 
 const TITOLO = /^h[1-6]$/;
 // How the text refers to the modules when it has no headings of its own.
@@ -10,11 +11,14 @@ const MODULI = [
 	[/^.{0,20}modulo\s+["“«]information (design|experience)/i, NOMI_MODULI.experience]
 ];
 
+// In Sanity some titles are written in capitals.
+const normale = (t) => (t === t.toUpperCase() ? t.slice(0, 1) + t.slice(1).toLowerCase() : t);
+
 /** Splits a text at its headings. What comes before the first one has no title. */
 function sezioni(blocks) {
 	const out = [{ titolo: null, testo: [] }];
 	for (const block of blocks) {
-		if (TITOLO.test(block.style)) out.push({ titolo: testoDi(block).trim(), testo: [] });
+		if (TITOLO.test(block.style)) out.push({ titolo: normale(testoDi(block).trim()), testo: [] });
 		else out.at(-1).testo.push(block);
 	}
 	return out.filter((s) => s.titolo || s.testo.length);
@@ -34,12 +38,17 @@ function sezioniModuli(blocks) {
 
 /**
  * The home document in Sanity feeds two pages: its opening is the short text of the
- * home page, the rest explains the lab in its own page. In "info", the h6 lines are
+ * home page, the rest explains the lab in the menu. In "info", the h6 lines are
  * the credits of the site.
  */
-export async function caricaHome() {
-	const home = await client.fetch(getHome());
-	const pieni = (blocks) => (blocks ?? []).filter((b) => testoDi(b).trim());
+let cache;
+export function caricaHome() {
+	// Every page needs it: while building, they share one request.
+	if (dev || !cache) cache = client.fetch(getHome()).then(prepara);
+	return cache;
+}
+
+function prepara(home) {
 	const { apertura, testo } = conApertura(pieni(home.descrizione));
 	const info = pieni(home.info);
 	const [prima, ...altre] = sezioniModuli(testo);

@@ -1,172 +1,112 @@
 <script>
 	import { base } from '$app/paths';
 	import { PortableText } from '@portabletext/svelte';
-	import { stileCorso } from '$lib/colore';
-	import { createSquareAtMouse } from '$lib/cursorEffect.js';
-	import Crediti from '$lib/components/Crediti.svelte';
-	import Immagine from '$lib/components/Immagine.svelte';
+	import { menu } from '$lib/menu.svelte.js';
+	import SchedaProgetto from '$lib/components/SchedaProgetto.svelte';
 
 	const { data } = $props();
 
-	function quadrati(event) {
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		createSquareAtMouse(event.clientX, event.clientY);
+	function apriLaboratorio(event) {
+		event.preventDefault();
+		menu.aperto = 'laboratorio';
 	}
 </script>
 
-<div class="pagina">
-	<main>
-		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div class="testata" onmousemove={quadrati}>
-			<h1 class="visually-hidden">Information design lab</h1>
-			<div class="apertura"><PortableText value={data.breve} /></div>
-			<a class="pulsante" href="{base}/laboratorio">Come è strutturato il laboratorio</a>
+<main class="respiro">
+	<h1 class="visually-hidden">Information design lab</h1>
+	<div class="griglia">
+		<div class="mezza breve">
+			<PortableText value={data.breve} />
+			<a href="{base}/laboratorio" onclick={apriLaboratorio}>Scopri il laboratorio</a>
 		</div>
+	</div>
 
-		<section aria-label="Corsi">
-			{#each data.corsi as corso, i (corso.slug)}
-				<a class="corso" href="{base}/corsi/{corso.slug}" style={stileCorso(corso.colore)}>
-					<div class="riga">
-						<div class="nome">
-							<h2 class="titolone lungo">{corso.titolo}</h2>
-							<span class="anno">{corso.anno}</span>
-						</div>
-						<p class="numeri">{corso.progetti} progetti, {corso.studenti} studenti</p>
-					</div>
-					<div class="immagini">
-						{#each corso.anteprime as immagine}
-							<Immagine {immagine} alt="" sizes="33vw" eager={i === 0} />
-						{/each}
-					</div>
-				</a>
-			{/each}
+	{#each data.corsi as corso, i (corso.slug)}
+		<section>
+			<a class="pillola" href="{base}/corsi/{corso.slug}">
+				<h2>{corso.titolo}</h2>
+				<span class="spento">{corso.progetti} progetti</span>
+				<span class="anno">{corso.anno}</span>
+				<svg aria-hidden="true" width="7" height="10" viewBox="0 0 7 10" fill="currentColor"
+					><path d="M0 0v10l7-5z" /></svg
+				>
+			</a>
+			<div class="griglia">
+				{#each corso.anteprime as progetto (progetto.percorso)}
+					<SchedaProgetto {progetto} eager={i === 0} />
+				{/each}
+			</div>
 		</section>
-	</main>
-
-	<Crediti testo={data.crediti} />
-</div>
+	{/each}
+</main>
 
 <style>
-	.testata {
-		display: flex;
-		flex-direction: column;
-		gap: 32px;
-		padding: 40px var(--margine) 56px;
+	.breve {
+		max-width: 34em;
+		padding: 0 var(--lato);
+		font-size: clamp(18px, 1.7vw, 24px);
+		line-height: 1.35;
+		letter-spacing: -0.005em;
 	}
-	.apertura :global(p) {
-		margin: 0;
-		max-width: 1240px;
-		font-size: clamp(22px, 3.1vw, 48px);
-		font-weight: 500;
-		line-height: 1.2;
-		letter-spacing: -0.02em;
-		text-wrap: pretty;
-	}
-	.pulsante {
-		display: inline-flex;
-		align-items: center;
-		align-self: flex-start;
-		min-height: 44px;
-		padding: 0 20px;
-		border: 1px solid #fff;
-		border-radius: 99px;
-		color: #fff;
-		font-size: 16px;
-		font-weight: 500;
-		text-decoration: none;
-	}
-	.pulsante:hover {
-		background: #fff;
-		color: #000;
-	}
-	.corso {
-		display: flex;
-		flex-direction: column;
-		gap: 28px;
-		padding: 32px var(--margine) 56px;
-		border-top: 2px solid #fff;
-		color: #fff;
-		text-decoration: none;
-	}
-	.corso:focus-visible {
-		outline-offset: -6px;
-	}
-	.riga {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 12px 24px;
-	}
-	.nome {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		gap: 16px;
-		min-width: 0;
-	}
-	.titolone {
-		transition:
-			filter 0.3s,
-			color 0.3s;
-	}
-	.corso:hover .titolone {
-		color: var(--corso);
-		filter: blur(2px);
-	}
-	.anno {
-		flex: none;
-		padding: 6px 12px;
-		border-radius: 99px;
-		background: var(--corso);
-		box-shadow: 0 0 6px 2px var(--corso);
-		color: var(--corso-testo);
-		font-size: 16px;
-		font-weight: 700;
-		line-height: 1;
-	}
-	.numeri {
-		margin: 0;
-		font-size: 16px;
-		color: #ababab;
-	}
-	.immagini {
+	section {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 24px;
+		gap: var(--spazio);
+		margin-top: clamp(24px, 6vh, 56px);
 	}
-	.immagini :global(img) {
-		display: block;
-		width: 100%;
-		height: auto;
-		aspect-ratio: 3 / 2;
-		object-fit: cover;
-		background: #161616;
+	/* The title and the year of the course are the largest text of the page. */
+	section > a {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: var(--spazio);
+		padding: 14px 0;
+		border-radius: 32px;
 	}
-	@media (max-width: 640px) {
-		.testata {
-			gap: 24px;
-			padding-top: 24px;
-			padding-bottom: 40px;
-		}
-		.corso {
-			gap: 16px;
-			padding-top: 24px;
-			padding-bottom: 32px;
-		}
-		.numeri {
-			font-size: 15px;
-		}
-		.immagini {
-			gap: 8px;
-		}
-		.immagini :global(img) {
-			aspect-ratio: 1;
-		}
+	section > a > * {
+		grid-row: 1;
+		margin-inline: var(--lato);
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.titolone {
-			transition: none;
+	h2,
+	.anno {
+		font-size: clamp(22px, 2.2vw, 32px);
+		font-weight: 600;
+		line-height: 1.15;
+		letter-spacing: -0.01em;
+	}
+	h2 {
+		grid-column: 1 / 3;
+	}
+	/* The year and the arrow share the last column. */
+	.anno {
+		grid-column: 4;
+	}
+	section > a > .spento {
+		grid-column: 3;
+	}
+	svg {
+		grid-column: 4;
+		justify-self: end;
+		color: var(--spento);
+	}
+	@media (max-width: 1000px) {
+		section > a {
+			grid-template-columns: minmax(0, 1fr) auto auto;
+			gap: 2px 14px;
+			padding: 12px var(--lato);
+			border-radius: 26px;
+		}
+		section > a > * {
+			grid-column: auto;
+			margin: 0;
+		}
+		section > a > .spento {
+			grid-row: 2;
+			grid-column: 1;
+		}
+		section > a > .anno {
+			grid-column: 2;
+		}
+		section > a > svg {
+			grid-column: 3;
 		}
 	}
 </style>

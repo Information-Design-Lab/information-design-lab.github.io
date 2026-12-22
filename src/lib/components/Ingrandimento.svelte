@@ -77,8 +77,8 @@
 		margin: 0;
 		padding: 0;
 		border: 0;
-		background: #000;
-		color: #fff;
+		background: var(--sfondo);
+		color: var(--testo);
 	}
 	dialog[open] {
 		display: flex;
@@ -89,8 +89,7 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 12px;
-		padding: 10px 24px;
-		font-size: 14px;
+		padding: var(--margine) var(--margine) var(--margine) 28px;
 	}
 	.barra div {
 		display: flex;
@@ -99,15 +98,13 @@
 	button {
 		min-height: 44px;
 		padding: 0 16px;
-		border: 1px solid #6b6b6b;
+		border: 0;
 		border-radius: 99px;
-		background: none;
-		color: #fff;
-		font-size: 15px;
-		font-weight: 500;
+		background: var(--barra);
+		color: var(--testo);
 	}
 	button:hover:not(:disabled) {
-		border-color: var(--corso);
+		background: var(--barra-attiva);
 	}
 	button:disabled {
 		opacity: 0.4;
@@ -133,11 +130,10 @@
 	}
 	@media (max-width: 640px) {
 		.barra {
-			padding: 10px 16px;
+			padding-left: 16px;
 		}
 		.barra button {
 			padding: 0 12px;
-			font-size: 14px;
 		}
 		.foto {
 			padding: 0 0 16px;

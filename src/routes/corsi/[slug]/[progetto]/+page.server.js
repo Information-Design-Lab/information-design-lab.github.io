@@ -11,7 +11,7 @@ export async function load({ params }) {
 	const vicino = (i) => (corso.progetti[i] ? scheda(corso.progetti[i]) : null);
 
 	return {
-		corso: { titolo: corso.titolo, anno: corso.anno, slug: corso.slug, colore: corso.colore },
+		corso: { titolo: corso.titolo, anno: corso.anno, slug: corso.slug },
 		progetto: { ...scheda(progetto), testo: progetto.testo, parti: progetto.parti },
 		// In the courses where the group is the project, its text is already the main one.
 		nota: corso.tipo === 'progetto' ? null : corso.note.find((n) => n.id === progetto.gruppo),
@@ -19,7 +19,7 @@ export async function load({ params }) {
 		successivo: vicino(indice + 1),
 		meta: {
 			titolo: progetto.titolo,
-			descrizione: riassunto(progetto.testo.apertura),
+			descrizione: riassunto(progetto.testo),
 			immagine: progetto.copertina?.src
 		}
 	};

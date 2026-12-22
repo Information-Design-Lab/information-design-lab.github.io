@@ -33,7 +33,7 @@
 	></video>
 	{#if !avviato}
 		<button type="button" onclick={avvia}>
-			<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"
+			<svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"
 				><path d="M3 1.5v13l11-6.500z" /></svg
 			>
 			Guarda il video
@@ -44,7 +44,9 @@
 <style>
 	.cornice {
 		position: relative;
-		background: #161616 center / cover;
+		overflow: hidden;
+		border-radius: var(--raggio);
+		background: var(--barra) center / cover;
 		aspect-ratio: 16 / 9;
 	}
 	video {
@@ -58,27 +60,23 @@
 	}
 	button {
 		position: absolute;
-		left: 24px;
-		bottom: 24px;
+		top: 50%;
+		left: 50%;
 		display: inline-flex;
 		align-items: center;
 		gap: 10px;
-		min-height: 56px;
-		padding: 0 26px;
+		min-height: 44px;
+		padding: 0 20px;
 		border: 0;
 		border-radius: 99px;
-		background: var(--corso);
-		color: var(--corso-testo);
-		font-size: 18px;
-		font-weight: 600;
+		background: rgba(37, 33, 30, 0.72);
+		backdrop-filter: blur(18px);
+		color: var(--testo);
+		white-space: nowrap;
+		translate: -50% -50%;
+		transition: background-color 0.15s;
 	}
-	@media (max-width: 640px) {
-		button {
-			left: 12px;
-			bottom: 12px;
-			min-height: 44px;
-			padding: 0 18px;
-			font-size: 16px;
-		}
+	button:hover {
+		background: var(--barra-attiva);
 	}
 </style>
