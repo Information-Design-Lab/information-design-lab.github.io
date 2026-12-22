@@ -26,7 +26,7 @@ export function createSquareAtMouse(x, y) {
 
     // Create the square div
     const square = document.createElement('div');
-    square.style.position = 'absolute';
+    square.style.position = 'fixed';
     square.style.left = `${cellX}px`;
     square.style.top = `${cellY}px`;
     square.style.width = `${GRID_SIZE}px`;

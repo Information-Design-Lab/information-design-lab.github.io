@@ -5,12 +5,6 @@ export const getHome = () => {
     }`
 };
 
-export const getCorsi = () => {
-    return `*[_type=="corso"]{
-        _id,titolo,anno,colore,slug
-      } `
-};
-
 // Every course with its groups and their projects, in one request.
 export const getContenuti = () => {
     return `*[_type == "corso"] | order(anno desc){

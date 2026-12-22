@@ -1,122 +1,218 @@
 <script>
 	import { base } from '$app/paths';
-	import { createSquareAtMouse } from '$lib/cursorEffect.js';
 	import { PortableText } from '@portabletext/svelte';
+	import { stileCorso } from '$lib/colore';
+	import { createSquareAtMouse } from '$lib/cursorEffect.js';
+	import Immagine from '$lib/components/Immagine.svelte';
+	import Prosa from '$lib/components/Prosa.svelte';
 
-	const page = $props();
-	const corsi = $derived(page.data.corsi.slice().sort((a, b) => b.anno - a.anno));
-	const home = $derived(page.data.home);
-	let firstContainer;
+	const { data } = $props();
 
-	$inspect(corsi);
-
-	let firstParagraph = $derived([home.descrizione[0]]);
-	let remainingParagraphs = $derived(home.descrizione.slice(1));
-
-	$inspect(home);
-	$effect(() => {
-		if (!firstContainer) return;
-
-		const handleMouseMove = (event) => {
-			const rect = firstContainer.getBoundingClientRect();
-			const x = event.clientX - rect.left;
-			const y = event.clientY - rect.top;
-			if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
-				createSquareAtMouse(event.clientX, event.clientY);
-			}
-		};
-
-		firstContainer.addEventListener('mousemove', handleMouseMove);
-
-		return () => {
-			firstContainer.removeEventListener('mousemove', handleMouseMove);
-		};
-	});
+	function quadrati(event) {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		createSquareAtMouse(event.clientX, event.clientY);
+	}
 </script>
 
-<div class="container-fluid my-4 flex-grow-1" bind:this={firstContainer}>
-	<div class="row">
-		<div class="col-12 fs-1 fw-semibold">
-			<PortableText value={firstParagraph} />
+<div class="pagina">
+	<main>
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div class="apertura" onmousemove={quadrati}>
+			<h1 class="visually-hidden">Information design lab</h1>
+			<PortableText value={data.descrizione.apertura} />
 		</div>
-	</div>
-	<div class="row my-4">
-		<div class="col-md-8 col-sm-12 home-main fw-semibold">
-			<PortableText value={remainingParagraphs} />
-		</div>
-		<div class="col-md-3 col-sm-12 mb-4 mt-2 sidebar">
-			<PortableText value={home.info} />
-		</div>
-	</div>
-</div>
 
-<div class="container-fluid my-4" id="course-list">
-	{#each corsi as corso, index}
-		<div
-			class="row py-2"
-			class:border-top={index !== 0}
-			class:border-bottom={index !== corsi.length - 1}
-		>
-			<div class="col-12">
-				<h1 class="d-flex align-items-start gap-3">
-					<a href="{base}/corsi/{corso.slug.current}" class="text-decoration-none text-white">
-						<span
-							class="course-title fs-big fw-normal text-uppercase"
-							style="transition: all 0.3s ease-in-out; --color: {'#' + corso.colore}"
-							>{corso.titolo}</span
-						>
-					</a>
-					<span
-						class="fw-semibold badge rounded-pill text-white fs-6 mt-3 py-1 px-2"
-						style="box-shadow: inset 0 0 4px 2px {'#' + corso.colore}, 0 0 4px 2px {'#' +
-							corso.colore}; 
-						border: 1px solid {'#' + corso.colore}; background-color: {'#' + corso.colore}">{corso.anno}</span
-					>
-				</h1>
+		<section aria-label="Corsi">
+			{#each data.corsi as corso, i (corso.slug)}
+				<a class="corso" href="{base}/corsi/{corso.slug}" style={stileCorso(corso.colore)}>
+					<div class="riga">
+						<div class="nome">
+							<h2 class="titolone lungo">{corso.titolo}</h2>
+							<span class="anno">{corso.anno}</span>
+						</div>
+						<p class="numeri">{corso.progetti} progetti, {corso.studenti} studenti</p>
+					</div>
+					<div class="immagini">
+						{#each corso.anteprime as immagine}
+							<Immagine {immagine} alt="" sizes="33vw" eager={i === 0} />
+						{/each}
+					</div>
+				</a>
+			{/each}
+		</section>
+
+		<section class="laboratorio">
+			<h2 class="sezione">Il laboratorio</h2>
+			<div class="colonne">
+				<Prosa testo={data.descrizione.testo} />
+				<div class="info"><PortableText value={data.info} /></div>
 			</div>
-		</div>
-	{/each}
+		</section>
+	</main>
+
+	<footer>
+		Design and development by <a href="https://calib.ro/" target="_blank" rel="noopener">Calibro</a>
+	</footer>
 </div>
 
 <style>
-	p {
-		font-size: 1.25rem;
+	.apertura {
+		padding: 40px var(--margine) 64px;
 	}
-	.home-main :global(p) {
-		font-size: 1.5rem;
+	.apertura :global(p) {
+		margin: 0;
+		max-width: 1240px;
+		font-size: clamp(22px, 3.1vw, 48px);
+		font-weight: 500;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+		text-wrap: pretty;
 	}
-	.sidebar :global(ul) {
-		list-style: none;
-		padding-left: 0;
-		font-size: 1.25rem;
+	.corso {
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
+		padding: 32px var(--margine) 56px;
+		border-top: 2px solid #fff;
+		color: #fff;
+		text-decoration: none;
 	}
-	.sidebar :global(a) {
-		font-size: 1.25rem;
+	.corso:focus-visible {
+		outline-offset: -6px;
 	}
-	.sidebar :global(h5:first-of-type) {
+	.riga {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 12px 24px;
+	}
+	.nome {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 16px;
+		min-width: 0;
+	}
+	.titolone {
+		transition:
+			filter 0.3s,
+			color 0.3s;
+	}
+	.corso:hover .titolone {
+		color: var(--corso);
+		filter: blur(2px);
+	}
+	.anno {
+		flex: none;
+		padding: 6px 12px;
+		border-radius: 99px;
+		background: var(--corso);
+		box-shadow: 0 0 6px 2px var(--corso);
+		color: var(--corso-testo);
+		font-size: 16px;
+		font-weight: 700;
+		line-height: 1;
+	}
+	.numeri {
+		margin: 0;
+		font-size: 16px;
+		color: #ababab;
+	}
+	.immagini {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 24px;
+	}
+	.immagini :global(img) {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 3 / 2;
+		object-fit: cover;
+		background: #161616;
+	}
+	.laboratorio {
+		padding: 40px var(--margine) 72px;
+		border-top: 2px solid #fff;
+	}
+	.sezione {
+		margin: 0 0 36px;
+		font-size: 60px;
+		font-weight: 400;
+		line-height: 1;
+		letter-spacing: -0.03em;
+		text-transform: uppercase;
+	}
+	.info :global(h5) {
+		margin: 24px 0 4px;
+		font-size: 14px;
+		font-weight: 400;
+		color: #ababab;
+		text-transform: lowercase;
+	}
+	.info :global(h5::first-letter) {
+		text-transform: uppercase;
+	}
+	.info :global(h5:first-child) {
 		margin-top: 0;
 	}
-	.sidebar :global(h6:first-of-type) {
-		margin-top: 2rem;
+	.info :global(ul) {
+		margin: 0;
+		padding: 0;
+		list-style: none;
 	}
-	.sidebar :global(h5) {
-		font-size: 1rem;
-		margin-top: 2em;
+	.info :global(p),
+	.info :global(li) {
+		margin: 0;
+		font-size: 18px;
+		font-weight: 500;
+		line-height: 1.6;
 	}
-	.sidebar :global(h6) {
-		font-size: 1rem;
-		color: #666666;
+	.info :global(a:hover),
+	footer a:hover {
+		color: #ababab;
 	}
-	.fs-big {
-		font-size: 4rem;
+	footer {
+		padding: 24px var(--margine) 40px;
+		border-top: 1px solid #4a4a4a;
+		font-size: 15px;
+		color: #ababab;
 	}
-	.course-title:hover {
-		filter: blur(2px);
-		color: var(--color);
+	footer a {
+		color: #fff;
 	}
-	@media (max-width: 768px) {
-		.fs-big {
-			font-size: 2rem;
+	@media (max-width: 640px) {
+		.apertura {
+			padding-top: 24px;
+			padding-bottom: 36px;
+		}
+		.corso {
+			gap: 16px;
+			padding-top: 24px;
+			padding-bottom: 32px;
+		}
+		.numeri {
+			font-size: 15px;
+		}
+		.immagini {
+			gap: 8px;
+		}
+		.immagini :global(img) {
+			aspect-ratio: 1;
+		}
+		.laboratorio {
+			padding-top: 28px;
+			padding-bottom: 48px;
+		}
+		.sezione {
+			margin-bottom: 24px;
+			font-size: 40px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.titolone {
+			transition: none;
 		}
 	}
 </style>
