@@ -12,14 +12,12 @@ export async function load({ params }) {
 
 	return {
 		corso: { titolo: corso.titolo, anno: corso.anno, slug: corso.slug },
-		progetto: { ...scheda(progetto), testo: progetto.testo, parti: progetto.parti },
-		// In the courses where the group is the project, its text is already the main one.
-		nota: corso.tipo === 'progetto' ? null : corso.note.find((n) => n.id === progetto.gruppo),
+		progetto: { ...scheda(progetto), gruppo: progetto.gruppo, parti: progetto.parti },
 		precedente: vicino(indice - 1),
 		successivo: vicino(indice + 1),
 		meta: {
 			titolo: progetto.titolo,
-			descrizione: riassunto(progetto.testo),
+			descrizione: riassunto(progetto.parti.flatMap((p) => p.descrizione)),
 			immagine: progetto.copertina?.src
 		}
 	};

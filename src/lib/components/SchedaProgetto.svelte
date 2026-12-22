@@ -3,14 +3,10 @@
 	import { NOMI_MODULI } from '$lib/moduli';
 	import Foto from './Foto.svelte';
 
-	// `essenziale` leaves out the students and the kind of project.
+	// `essenziale` leaves out the students and the module.
 	const { progetto, livello = 'h3', essenziale = false, eager = false } = $props();
 
-	const dettagli = $derived([
-		progetto.tipologia,
-		...progetto.moduli.map((m) => NOMI_MODULI[m]),
-		progetto.archivio?.nome
-	]);
+	const moduli = $derived(progetto.moduli.map((m) => NOMI_MODULI[m]).join(', '));
 </script>
 
 <a href="{base}{progetto.percorso}">
@@ -30,7 +26,7 @@
 		{#if progetto.corso}<p>{progetto.corso.titolo}</p>{/if}
 		{#if !essenziale}
 			{#if progetto.studenti.length}<p>{progetto.studenti.join(', ')}</p>{/if}
-			<p>{dettagli.filter(Boolean).join(', ')}</p>
+			<p>{moduli}</p>
 		{/if}
 	</div>
 </a>

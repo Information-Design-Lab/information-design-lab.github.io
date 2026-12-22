@@ -80,7 +80,7 @@ function preparaParte(doc, titolo, slug) {
 	};
 }
 
-function creaProgetto({ titolo, slug, docs, corso, gruppo, archivio, testo }) {
+function creaProgetto({ titolo, slug, docs, corso, gruppo }) {
 	const parti = docs
 		.map((d) => preparaParte(d, titolo, slug))
 		.sort((a, b) => (a.modulo ?? '').localeCompare(b.modulo ?? ''));
@@ -90,28 +90,22 @@ function creaProgetto({ titolo, slug, docs, corso, gruppo, archivio, testo }) {
 		titolo,
 		slug,
 		corso: corso.slug,
-		gruppo: gruppo._id,
+		gruppo: preparaGruppo(gruppo),
 		anno: corso.anno,
 		moduli: [...new Set(parti.map((p) => p.modulo).filter(Boolean))],
-		archivio: archivio ? { nome: gruppo.nome, slug: gruppo.slug } : null,
 		tipologia: [...new Set(parti.map((p) => p.tipologia).filter(Boolean))].join(', '),
 		studenti: [...studenti.values()].sort((a, b) => perNome(a.cognome, b.cognome)),
 		copertina,
-		testo,
 		parti
 	};
 }
 
-/**
- * What a group stands for, in a course that shows its projects:
- * - "modulo": the group is one of the course's modules
- * - "archivio": the group is the archive its projects start from
- */
-function tipoGruppi(gruppi) {
-	const moduli = gruppi.map((g) => new Set(g.progetti.map((p) => p.modulo)));
-	const unici = new Set(moduli.flatMap((m) => [...m]));
-	if (moduli.every((m) => m.size === 1) && unici.size === gruppi.length) return 'modulo';
-	return 'archivio';
+/** The group behind a project: its name and its text, shown the same way in every course. */
+function preparaGruppo(gruppo) {
+	// Groups like "Modulo data visualization" are the course's modules.
+	const modulo = /^modulo\b/i.test(gruppo.nome) ? gruppo.progetti[0].modulo : null;
+	const nome = NOMI_MODULI[modulo] ? `Modulo ${NOMI_MODULI[modulo]}` : gruppo.nome;
+	return { nome, slug: gruppo.slug, modulo, testo: pieni(gruppo.descrizione) };
 }
 
 /** Gives every project of a course its own address, even when some share the title. */
@@ -135,19 +129,17 @@ function preparaCorso(doc) {
 			progetti: g.progetti.filter((p) => p.titolo?.trim())
 		}))
 		.filter((g) => g.progetti.length > 0);
-	// "progetto" means that each group is shown as one project.
-	const tipo = mostraGruppi(doc) ? 'progetto' : tipoGruppi(gruppi);
+	const uniti = mostraGruppi(doc);
 	const corso = { titolo: doc.titolo, anno: doc.anno, slug: doc.slug || slugify(doc.titolo) };
 
 	const progetti = gruppi.flatMap((gruppo) => {
-		if (tipo === 'progetto') {
+		if (uniti) {
 			return creaProgetto({
 				titolo: gruppo.nome,
 				slug: gruppo.slug,
 				docs: gruppo.progetti,
 				corso,
-				gruppo,
-				testo: pieni(gruppo.descrizione)
+				gruppo
 			});
 		}
 		return gruppo.progetti.map((d) => {
@@ -158,9 +150,7 @@ function preparaCorso(doc) {
 				slug: (!generico(d) && d.slug) || slugify(titolo),
 				docs: [d],
 				corso,
-				gruppo,
-				archivio: tipo === 'archivio',
-				testo: daStringa(d.descrizione)
+				gruppo
 			});
 		});
 	});
@@ -168,20 +158,12 @@ function preparaCorso(doc) {
 
 	progetti.sort((a, b) => perNome(a.titolo, b.titolo));
 
-	const note = gruppi.map((g) => ({
-		id: g._id,
-		slug: g.slug,
-		nome: g.nome,
-		modulo: tipo === 'modulo' ? g.progetti[0].modulo : null,
-		testo: pieni(g.descrizione)
-	}));
-
 	const studenti = new Map(personeDi(gruppi));
 	return {
 		...corso,
-		tipo,
+		// The old pages of the groups lead to the group's project or to its module.
+		gruppi: gruppi.map((g) => ({ ...preparaGruppo(g), unito: uniti })),
 		descrizione: pieni(doc.descrizione),
-		note,
 		studenti: [...studenti.values()].sort((a, b) => perNome(a.cognome, b.cognome)).map(persona),
 		progetti
 	};
@@ -204,7 +186,6 @@ export const scheda = (p) => ({
 	percorso: `/corsi/${p.corso}/${p.slug}`,
 	anno: p.anno,
 	moduli: p.moduli,
-	archivio: p.archivio,
 	tipologia: p.tipologia,
 	studenti: p.studenti.map(persona),
 	copertina: p.copertina

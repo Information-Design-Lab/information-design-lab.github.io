@@ -1,7 +1,7 @@
 <script>
 	import { base } from '$app/paths';
 	import { PortableText } from '@portabletext/svelte';
-	import { CHIAVI_MODULI, NOMI_MODULI } from '$lib/moduli';
+	import { NOMI_MODULI } from '$lib/moduli';
 	import Carosello from '$lib/components/Carosello.svelte';
 	import Voce from '$lib/components/Voce.svelte';
 
@@ -35,11 +35,10 @@
 		return out;
 	}
 
-	// Digital projects are there to be opened: without a link, their video is the
-	// main action.
-	const conVideo = $derived(
-		!inParti && parti[0].modulo === 'data' && parti[0].video && !parti[0].link
-	);
+	// Next to the title there is the project's link or, without one, its video. When
+	// more parts have a link, each is with the text of its part.
+	const link = $derived(parti.map((p) => p.link).filter(Boolean));
+	const conVideo = $derived(!link.length && parti.some((p) => p.video));
 
 	let carosello = $state(null);
 </script>
@@ -61,17 +60,6 @@
 	{/if}
 {/snippet}
 
-<!-- What a visitor needs to know about the module or the archive behind the project. -->
-{#snippet spiegazione(nota, tutti)}
-	<details>
-		<summary>{nota.modulo ? NOMI_MODULI[nota.modulo] : nota.nome}</summary>
-		<PortableText value={nota.testo} />
-		<p>
-			<a href="{base}/corsi/{corso.slug}#{CHIAVI_MODULI[nota.modulo] ?? nota.slug}">{tutti}</a>
-		</p>
-	</details>
-{/snippet}
-
 <main>
 	{#key progetto.percorso}
 		{#if ordinate.some((p) => immaginiDi(p).length || p.video)}
@@ -88,7 +76,7 @@
 		<h1 class="pillola mezza">{progetto.titolo} <span>{corso.anno}</span></h1>
 		<a
 			class="pillola"
-			class:mezza={!conVideo && (inParti || !parti[0].link)}
+			class:mezza={!conVideo && link.length !== 1}
 			href="{base}/corsi/{corso.slug}"
 		>
 			{corso.titolo}
@@ -96,8 +84,8 @@
 				><path d="M7 0v10L0 5z" /></svg
 			>
 		</a>
-		{#if !inParti && parti[0].link}
-			{@render collegamento(parti[0].link)}
+		{#if link.length === 1}
+			{@render collegamento(link[0])}
 		{:else if conVideo}
 			<button type="button" class="pillola chiara" onclick={() => carosello.guardaVideo()}>
 				Guarda il video
@@ -119,33 +107,29 @@
 			{/if}
 			{#if progetto.moduli.length}
 				<Voce titolo={progetto.moduli.length > 1 ? 'Moduli' : 'Modulo'}>
-					{#if data.nota?.modulo}
-						{@render spiegazione(data.nota, 'Tutti i progetti del modulo')}
-					{:else}
-						{progetto.moduli.map((m) => NOMI_MODULI[m]).join(', ')}
-					{/if}
-				</Voce>
-			{/if}
-			{#if progetto.archivio && data.nota}
-				<Voce titolo="Archivio">
-					{@render spiegazione(data.nota, 'Tutti i progetti su questo archivio')}
+					{progetto.moduli.map((m) => NOMI_MODULI[m]).join(', ')}
 				</Voce>
 			{/if}
 			{#if progetto.tipologia}<Voce titolo="Tipologia">{progetto.tipologia}</Voce>{/if}
 		</div>
 		<div>
 			<Voce titolo="Descrizione">
-				<PortableText value={progetto.testo} />
-			</Voce>
-			{#if inParti}
 				{#each ordinate as parte}
-					<Voce titolo={parte.nome}>
+					<div class="parte">
+						{#if inParti}<h3 class="spento">{parte.nome}</h3>{/if}
 						<PortableText value={parte.descrizione} />
-						{#if parte.link}
+						{#if link.length > 1}
 							<div class="collegamento">{@render collegamento(parte.link)}</div>
 						{/if}
-					</Voce>
+					</div>
 				{/each}
+			</Voce>
+			{#if progetto.gruppo.testo.length}
+				<!-- The group behind the project: a team's topic, an archive or a module. -->
+				<Voce titolo="Contesto">
+					<h3 class="spento">{progetto.gruppo.nome}</h3>
+					<PortableText value={progetto.gruppo.testo} />
+				</Voce>
 			{/if}
 		</div>
 	</div>
@@ -187,11 +171,8 @@
 		max-width: 220px;
 		margin-top: 12px;
 	}
-	summary {
-		cursor: pointer;
-	}
-	details[open] summary {
-		margin-bottom: 0.9em;
+	.parte + .parte {
+		margin-top: 0.9em;
 	}
 	nav {
 		margin-top: 48px;
