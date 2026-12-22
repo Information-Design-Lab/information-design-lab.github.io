@@ -9,7 +9,7 @@
 	const dettagli = $derived([
 		progetto.tipologia,
 		...progetto.moduli.map((m) => NOMI_MODULI[m]),
-		progetto.corso ? null : progetto.archivio?.nome
+		progetto.archivio?.nome
 	]);
 </script>
 

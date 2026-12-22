@@ -14,41 +14,46 @@
 	let archivio = $state(null);
 	let filtri = $state(null);
 
-	const perModulo = $derived(corso.tipo !== 'progetto');
+	// Every course is filtered by module. Where the groups are archives, by archive too.
 	const archivi = $derived(corso.tipo === 'archivio' ? corso.note : []);
-	const notaArchivio = $derived(archivi.find((a) => a.slug === archivio));
 
-	const nellArchivio = $derived(
-		corso.progetti.filter((p) => !archivio || p.archivio?.slug === archivio)
-	);
-	const visibili = $derived(nellArchivio.filter((p) => !modulo || p.moduli.includes(modulo)));
-	const moduli = $derived(
+	const conModulo = (p, id) => !id || p.moduli.includes(id);
+	const conArchivio = (p, slug) => !slug || p.archivio?.slug === slug;
+	const trova = (m, a) => corso.progetti.filter((p) => conModulo(p, m) && conArchivio(p, a));
+
+	const visibili = $derived(trova(modulo, archivio));
+	// Each filter counts the projects it would show together with the other one.
+	const opzioniModulo = $derived(
 		Object.entries(NOMI_MODULI).map(([id, testo]) => ({
 			id,
 			testo,
-			quanti: nellArchivio.filter((p) => p.moduli.includes(id)).length
+			quanti: trova(id, archivio).length
 		}))
 	);
-	// The module or archive picked in the filter is introduced above its projects.
-	const nota = $derived(
-		notaArchivio ?? corso.note.find((n) => n.modulo && n.modulo === modulo) ?? null
+	const opzioniArchivio = $derived(
+		archivi.map((a) => ({ id: a.slug, testo: a.nome, quanti: trova(modulo, a.slug).length }))
+	);
+	// The module and the archive picked in the filters are introduced above their projects.
+	const note = $derived(
+		[
+			modulo && corso.note.find((n) => n.modulo === modulo),
+			archivi.find((a) => a.slug === archivio)
+		].filter((n) => n?.testo.length)
 	);
 
-	// The filter is kept in the address (#data-visualization, #discogs), so it can be linked to.
-	function leggiIndirizzo() {
-		const chiave = decodeURIComponent(location.hash.slice(1));
-		modulo =
-			(perModulo && Object.keys(CHIAVI_MODULI).find((id) => CHIAVI_MODULI[id] === chiave)) || null;
-		archivio = archivi.some((a) => a.slug === chiave) ? chiave : null;
+	// The filters are kept in the address (#data-visualization,discogs), so they can be linked to.
+	afterNavigate(() => {
+		const chiavi = decodeURIComponent(location.hash.slice(1)).split(',');
+		modulo = Object.keys(CHIAVI_MODULI).find((id) => chiavi.includes(CHIAVI_MODULI[id])) ?? null;
+		archivio = archivi.find((a) => chiavi.includes(a.slug))?.slug ?? null;
 		if (modulo || archivio) filtri?.scrollIntoView();
-	}
-	afterNavigate(leggiIndirizzo);
+	});
 
 	function filtra(nuovo) {
 		if ('modulo' in nuovo) modulo = nuovo.modulo;
 		if ('archivio' in nuovo) archivio = nuovo.archivio;
-		const chiave = archivio ?? CHIAVI_MODULI[modulo];
-		replaceState(chiave ? `#${chiave}` : location.pathname, {});
+		const chiavi = [CHIAVI_MODULI[modulo], archivio].filter(Boolean).join(',');
+		replaceState(chiavi ? `#${chiavi}` : location.pathname, {});
 	}
 </script>
 
@@ -78,29 +83,31 @@
 		</div>
 
 		<section class="progetti" aria-label="Progetti">
-			{#if perModulo}
-				<div class="filtri" bind:this={filtri}>
+			<div class="filtri" bind:this={filtri}>
+				<Filtro
+					nome="modulo"
+					tutti={trova(null, archivio).length}
+					opzioni={opzioniModulo}
+					scelta={modulo}
+					scegli={(id) => filtra({ modulo: id })}
+				/>
+				{#if archivi.length}
 					<Filtro
-						tutti={nellArchivio.length}
-						opzioni={moduli}
-						scelta={modulo}
-						scegli={(id) => filtra({ modulo: id })}
+						nome="archivio"
+						tutti={trova(modulo, null).length}
+						opzioni={opzioniArchivio}
+						scelta={archivio}
+						scegli={(slug) => filtra({ archivio: slug })}
 					/>
-					{#if archivi.length}
-						<Filtro
-							nome="archivio"
-							opzioni={archivi.map((a) => ({ id: a.slug, testo: a.nome }))}
-							scelta={archivio}
-							scegli={(slug) => filtra({ archivio: slug })}
-						/>
-					{/if}
-				</div>
-			{/if}
-			{#if nota}
+				{/if}
+			</div>
+			{#if note.length}
 				<div class="pannello">
-					<Voce titolo={nota.modulo ? NOMI_MODULI[nota.modulo] : nota.nome}>
-						<PortableText value={nota.testo} />
-					</Voce>
+					{#each note as nota (nota.id)}
+						<Voce titolo={nota.modulo ? NOMI_MODULI[nota.modulo] : nota.nome}>
+							<PortableText value={nota.testo} />
+						</Voce>
+					{/each}
 				</div>
 			{/if}
 			<div class="schede">

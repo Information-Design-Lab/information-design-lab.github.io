@@ -1,35 +1,25 @@
 <script>
-	/**
-	 * A row of buttons to choose one option, or none.
-	 * With `tutti` the first button removes the choice, otherwise pressing the chosen one does.
-	 */
-	const { nome = '', opzioni, scelta, scegli, tutti = null } = $props();
+	// A row of buttons to choose one option. The first one, "Tutti", removes the choice.
+	const { nome, opzioni, scelta, scegli, tutti } = $props();
 </script>
 
-<div class="gruppo" role="group" aria-label={nome ? `Filtra per ${nome}` : 'Filtra i progetti'}>
-	{#if nome}<span class="nome">{nome}</span>{/if}
-	{#if tutti !== null}
-		<button
-			type="button"
-			class="pillola"
-			class:chiara={!scelta}
-			aria-pressed={!scelta}
-			onclick={() => scegli(null)}
-		>
-			Tutti <span>{tutti}</span>
-		</button>
-	{/if}
+{#snippet bottone(id, testo, quanti)}
+	<button
+		type="button"
+		class="pillola"
+		class:chiara={scelta === id}
+		aria-pressed={scelta === id}
+		onclick={() => scegli(id)}
+	>
+		{testo} <span>{quanti}</span>
+	</button>
+{/snippet}
+
+<div class="gruppo" role="group" aria-label="Filtra per {nome}">
+	<span class="nome">{nome}</span>
+	{@render bottone(null, 'Tutti', tutti)}
 	{#each opzioni as { id, testo, quanti } (id)}
-		<button
-			type="button"
-			class="pillola"
-			class:chiara={scelta === id}
-			aria-pressed={scelta === id}
-			onclick={() => scegli(tutti === null && scelta === id ? null : id)}
-		>
-			{testo}
-			{#if quanti !== undefined}<span>{quanti}</span>{/if}
-		</button>
+		{@render bottone(id, testo, quanti)}
 	{/each}
 </div>
 

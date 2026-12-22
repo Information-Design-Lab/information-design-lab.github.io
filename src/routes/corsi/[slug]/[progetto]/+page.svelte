@@ -61,6 +61,17 @@
 	{/if}
 {/snippet}
 
+<!-- What a visitor needs to know about the module or the archive behind the project. -->
+{#snippet spiegazione(nota, tutti)}
+	<details>
+		<summary>{nota.modulo ? NOMI_MODULI[nota.modulo] : nota.nome}</summary>
+		<PortableText value={nota.testo} />
+		<p>
+			<a href="{base}/corsi/{corso.slug}#{CHIAVI_MODULI[nota.modulo] ?? nota.slug}">{tutti}</a>
+		</p>
+	</details>
+{/snippet}
+
 <main>
 	{#key progetto.percorso}
 		{#if ordinate.some((p) => immaginiDi(p).length || p.video)}
@@ -108,27 +119,19 @@
 			{/if}
 			{#if progetto.moduli.length}
 				<Voce titolo={progetto.moduli.length > 1 ? 'Moduli' : 'Modulo'}>
-					{progetto.moduli.map((m) => NOMI_MODULI[m]).join(', ')}
+					{#if data.nota?.modulo}
+						{@render spiegazione(data.nota, 'Tutti i progetti del modulo')}
+					{:else}
+						{progetto.moduli.map((m) => NOMI_MODULI[m]).join(', ')}
+					{/if}
+				</Voce>
+			{/if}
+			{#if progetto.archivio && data.nota}
+				<Voce titolo="Archivio">
+					{@render spiegazione(data.nota, 'Tutti i progetti su questo archivio')}
 				</Voce>
 			{/if}
 			{#if progetto.tipologia}<Voce titolo="Tipologia">{progetto.tipologia}</Voce>{/if}
-			{#if data.nota}
-				{@const nota = data.nota}
-				<Voce titolo={nota.modulo ? 'Il modulo' : 'L’archivio'}>
-					<!-- What a visitor needs to know about the module or the archive behind the project. -->
-					<details>
-						<summary>{nota.modulo ? NOMI_MODULI[nota.modulo] : nota.nome}</summary>
-						<PortableText value={nota.testo} />
-						<p>
-							<a href="{base}/corsi/{corso.slug}#{CHIAVI_MODULI[nota.modulo] ?? nota.slug}">
-								{nota.modulo
-									? 'Tutti i progetti del modulo'
-									: 'Tutti i progetti su questo archivio'}
-							</a>
-						</p>
-					</details>
-				</Voce>
-			{/if}
 		</div>
 		<div>
 			<Voce titolo="Descrizione">
